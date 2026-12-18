@@ -4,9 +4,14 @@
 <dict>
 	<key>Filter</key>
 	<dict>
+		<key>Mode</key>
+		<string>Any</string>
 		<key>Executables</key>
 		<array>
+			<string>BTLEServer</string>
+			<string>bluetoothd</string>
 			<string>gamecontrollerd</string>
+			<string>GameControllerConfigService</string>
 		</array>
 		<key>Bundles</key>
 		<array>

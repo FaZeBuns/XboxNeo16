@@ -22,6 +22,113 @@ static inline BOOL IsXboxNanoPID(int32_t pid) {
     return (pid == kXboxNanoBLEPID || pid == kXboxNanoUSBPID);
 }
 
+// MARK: - bluetoothd IOHIDUserDeviceCreate* hooks (rewrites ProductID at kernel IOHIDUserDevice creation)
+
+static CFStringRef g_keyVendorID = NULL;
+static CFStringRef g_keyProductID = NULL;
+
+static void EnsureHIDKeys(void) {
+    if (!g_keyVendorID) {
+        g_keyVendorID = CFStringCreateWithCString(kCFAllocatorDefault, "VendorID", kCFStringEncodingUTF8);
+    }
+    if (!g_keyProductID) {
+        g_keyProductID = CFStringCreateWithCString(kCFAllocatorDefault, "ProductID", kCFStringEncodingUTF8);
+    }
+}
+
+static CFDictionaryRef CopyPatchedHIDPropertiesIfXboxNano(CFDictionaryRef properties) {
+    if (!properties || CFGetTypeID(properties) != CFDictionaryGetTypeID()) {
+        return NULL;
+    }
+    EnsureHIDKeys();
+    CFTypeRef vidRef = CFDictionaryGetValue(properties, g_keyVendorID);
+    CFTypeRef pidRef = CFDictionaryGetValue(properties, g_keyProductID);
+    if (!vidRef || !pidRef ||
+        CFGetTypeID(vidRef) != CFNumberGetTypeID() ||
+        CFGetTypeID(pidRef) != CFNumberGetTypeID()) {
+        return NULL;
+    }
+    int32_t vid = 0, pid = 0;
+    if (CFNumberGetValue((CFNumberRef)vidRef, kCFNumberSInt32Type, &vid) &&
+        CFNumberGetValue((CFNumberRef)pidRef, kCFNumberSInt32Type, &pid) &&
+        vid == kMicrosoftVendorID && IsXboxNanoPID(pid)) {
+        CFMutableDictionaryRef patched = CFDictionaryCreateMutableCopy(kCFAllocatorDefault, 0, properties);
+        if (!patched) {
+            return NULL;
+        }
+        int32_t spoofed = kXboxSeriesXSBLEPID;
+        CFNumberRef newPid = CFNumberCreate(kCFAllocatorDefault, kCFNumberSInt32Type, &spoofed);
+        if (newPid) {
+            CFDictionarySetValue(patched, g_keyProductID, newPid);
+            CFRelease(newPid);
+        }
+        os_log_info(XboxNeoLog(), "IOHIDUserDeviceCreate: patched VID 0x045E PID 0x%04X -> 0x%04X", pid, kXboxSeriesXSBLEPID);
+        return patched;
+    }
+    return NULL;
+}
+
+typedef void *(*IOHIDUserDeviceCreateWithOptions_t)(CFAllocatorRef allocator, CFDictionaryRef properties, uint32_t options);
+static IOHIDUserDeviceCreateWithOptions_t orig_IOHIDUserDeviceCreateWithOptions = NULL;
+
+static void *hooked_IOHIDUserDeviceCreateWithOptions(CFAllocatorRef allocator, CFDictionaryRef properties, uint32_t options) {
+    CFDictionaryRef patched = CopyPatchedHIDPropertiesIfXboxNano(properties);
+    void *res = orig_IOHIDUserDeviceCreateWithOptions(allocator, patched ? patched : properties, options);
+    if (patched) {
+        CFRelease(patched);
+    }
+    return res;
+}
+
+typedef void *(*IOHIDUserDeviceCreateWithProperties_t)(CFAllocatorRef allocator, CFDictionaryRef properties, uint32_t options);
+static IOHIDUserDeviceCreateWithProperties_t orig_IOHIDUserDeviceCreateWithProperties = NULL;
+
+static void *hooked_IOHIDUserDeviceCreateWithProperties(CFAllocatorRef allocator, CFDictionaryRef properties, uint32_t options) {
+    CFDictionaryRef patched = CopyPatchedHIDPropertiesIfXboxNano(properties);
+    void *res = orig_IOHIDUserDeviceCreateWithProperties(allocator, patched ? patched : properties, options);
+    if (patched) {
+        CFRelease(patched);
+    }
+    return res;
+}
+
+typedef void *(*IOHIDUserDeviceCreate_t)(CFAllocatorRef allocator, CFDictionaryRef properties);
+static IOHIDUserDeviceCreate_t orig_IOHIDUserDeviceCreate = NULL;
+
+static void *hooked_IOHIDUserDeviceCreate(CFAllocatorRef allocator, CFDictionaryRef properties) {
+    CFDictionaryRef patched = CopyPatchedHIDPropertiesIfXboxNano(properties);
+    void *res = orig_IOHIDUserDeviceCreate(allocator, patched ? patched : properties);
+    if (patched) {
+        CFRelease(patched);
+    }
+    return res;
+}
+
+// MARK: - _GCDevicePIDVIDMatchingFilter hook (GameController.framework)
+
+@interface _GCDevicePIDVIDMatchingFilter : NSObject
+- (instancetype)initWithVendorID:(NSNumber *)vendorID productIDs:(NSArray<NSNumber *> *)productIDs;
+@end
+
+%hook _GCDevicePIDVIDMatchingFilter
+
+- (instancetype)initWithVendorID:(NSNumber *)vendorID productIDs:(NSArray<NSNumber *> *)productIDs {
+    if (vendorID && vendorID.intValue == kMicrosoftVendorID && productIDs) {
+        NSMutableArray<NSNumber *> *expanded = [productIDs mutableCopy];
+        if (![expanded containsObject:@(kXboxNanoBLEPID)]) {
+            [expanded addObject:@(kXboxNanoBLEPID)];
+        }
+        if (![expanded containsObject:@(kXboxNanoUSBPID)]) {
+            [expanded addObject:@(kXboxNanoUSBPID)];
+        }
+        os_log_info(XboxNeoLog(), "_GCDevicePIDVIDMatchingFilter: added 0x0B4E & 0x0B4F to VID 0x045E filter");
+        return %orig(vendorID, expanded);
+    }
+    return %orig;
+}
+
+%end
+
 // MARK: - C-level IOHIDServiceClientCopyProperty hook
 
 typedef CFTypeRef (*IOHIDServiceClientCopyProperty_t)(void *service, CFStringRef key);
@@ -31,7 +138,8 @@ static BOOL ServiceHasMicrosoftVendorID(void *service) {
     if (!orig_IOHIDServiceClientCopyProperty || !service) {
         return NO;
     }
-    CFTypeRef vidRef = orig_IOHIDServiceClientCopyProperty(service, CFSTR("VendorID"));
+    EnsureHIDKeys();
+    CFTypeRef vidRef = orig_IOHIDServiceClientCopyProperty(service, g_keyVendorID);
     if (!vidRef) {
         return NO;
     }
@@ -51,7 +159,8 @@ static CFTypeRef hooked_IOHIDServiceClientCopyProperty(void *service, CFStringRe
         return result;
     }
 
-    if (CFEqual(key, CFSTR("ProductID")) && CFGetTypeID(result) == CFNumberGetTypeID()) {
+    EnsureHIDKeys();
+    if (CFEqual(key, g_keyProductID) && CFGetTypeID(result) == CFNumberGetTypeID()) {
         int32_t pid = 0;
         if (CFNumberGetValue((CFNumberRef)result, kCFNumberSInt32Type, &pid) &&
             IsXboxNanoPID(pid) &&
@@ -75,7 +184,8 @@ static BOOL DeviceHasMicrosoftVendorID(void *device) {
     if (!orig_IOHIDDeviceGetProperty || !device) {
         return NO;
     }
-    CFTypeRef vidRef = orig_IOHIDDeviceGetProperty(device, CFSTR("VendorID"));
+    EnsureHIDKeys();
+    CFTypeRef vidRef = orig_IOHIDDeviceGetProperty(device, g_keyVendorID);
     if (!vidRef || CFGetTypeID(vidRef) != CFNumberGetTypeID()) {
         return NO;
     }
@@ -89,7 +199,8 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
         return result;
     }
 
-    if (CFEqual(key, CFSTR("ProductID")) && CFGetTypeID(result) == CFNumberGetTypeID()) {
+    EnsureHIDKeys();
+    if (CFEqual(key, g_keyProductID) && CFGetTypeID(result) == CFNumberGetTypeID()) {
         int32_t pid = 0;
         if (CFNumberGetValue((CFNumberRef)result, kCFNumberSInt32Type, &pid) &&
             IsXboxNanoPID(pid) &&
@@ -107,7 +218,7 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
     return result;
 }
 
-// MARK: - Obj-C GCHIDDevice & GCHIDDeviceSnapshot hooks (iOS 16.5 GameControllerFoundation)
+// MARK: - Obj-C GCHIDDevice & GCHIDDeviceSnapshot hooks
 
 @interface GCHIDDevice : NSObject
 - (NSNumber *)vendorID;
@@ -128,7 +239,6 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
     if (pid && IsXboxNanoPID(pid.intValue)) {
         NSNumber *vid = [self vendorID];
         if (vid && vid.intValue == kMicrosoftVendorID) {
-            os_log_info(XboxNeoLog(), "GCHIDDevice -productID: aliasing 0x%04X -> 0x%04X", pid.intValue, kXboxSeriesXSBLEPID);
             return @(kXboxSeriesXSBLEPID);
         }
     }
@@ -142,7 +252,6 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
         if (IsXboxNanoPID(pid)) {
             NSNumber *vid = [self vendorID];
             if (vid && vid.intValue == kMicrosoftVendorID) {
-                os_log_info(XboxNeoLog(), "GCHIDDevice -valueForHIDDeviceKey: aliasing 0x%04X -> 0x%04X", pid, kXboxSeriesXSBLEPID);
                 return @(kXboxSeriesXSBLEPID);
             }
         }
@@ -159,7 +268,6 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
     if (pid && IsXboxNanoPID(pid.intValue)) {
         NSNumber *vid = [self vendorID];
         if (vid && vid.intValue == kMicrosoftVendorID) {
-            os_log_info(XboxNeoLog(), "GCHIDDeviceSnapshot -productID: aliasing 0x%04X -> 0x%04X", pid.intValue, kXboxSeriesXSBLEPID);
             return @(kXboxSeriesXSBLEPID);
         }
     }
@@ -173,7 +281,6 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
         if (IsXboxNanoPID(pid)) {
             NSNumber *vid = [self vendorID];
             if (vid && vid.intValue == kMicrosoftVendorID) {
-                os_log_info(XboxNeoLog(), "GCHIDDeviceSnapshot -valueForHIDDeviceKey: aliasing 0x%04X -> 0x%04X", pid, kXboxSeriesXSBLEPID);
                 return @(kXboxSeriesXSBLEPID);
             }
         }
@@ -184,6 +291,24 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
 %end
 
 %ctor {
+    void *symUDOpts = dlsym(RTLD_DEFAULT, "IOHIDUserDeviceCreateWithOptions");
+    if (symUDOpts) {
+        MSHookFunction(symUDOpts, (void *)&hooked_IOHIDUserDeviceCreateWithOptions, (void **)&orig_IOHIDUserDeviceCreateWithOptions);
+        os_log_info(XboxNeoLog(), "XboxNeo16: hooked IOHIDUserDeviceCreateWithOptions");
+    }
+
+    void *symUDProps = dlsym(RTLD_DEFAULT, "IOHIDUserDeviceCreateWithProperties");
+    if (symUDProps) {
+        MSHookFunction(symUDProps, (void *)&hooked_IOHIDUserDeviceCreateWithProperties, (void **)&orig_IOHIDUserDeviceCreateWithProperties);
+        os_log_info(XboxNeoLog(), "XboxNeo16: hooked IOHIDUserDeviceCreateWithProperties");
+    }
+
+    void *symUD = dlsym(RTLD_DEFAULT, "IOHIDUserDeviceCreate");
+    if (symUD) {
+        MSHookFunction(symUD, (void *)&hooked_IOHIDUserDeviceCreate, (void **)&orig_IOHIDUserDeviceCreate);
+        os_log_info(XboxNeoLog(), "XboxNeo16: hooked IOHIDUserDeviceCreate");
+    }
+
     void *symSvc = dlsym(RTLD_DEFAULT, "IOHIDServiceClientCopyProperty");
     if (symSvc) {
         MSHookFunction(symSvc, (void *)&hooked_IOHIDServiceClientCopyProperty, (void **)&orig_IOHIDServiceClientCopyProperty);

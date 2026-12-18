@@ -1,6 +1,6 @@
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 0.1.1
+Version: 0.2.3
 Architecture: iphoneos-arm64
 Description: Enables Xbox Nano ("Neo") controller support on iOS 16 by aliasing its Product ID to the native Xbox Series X|S BLE profile.
 Maintainer: FaZeBuns
