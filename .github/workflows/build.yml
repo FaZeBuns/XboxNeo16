@@ -27,7 +27,7 @@ jobs:
           chmod +x "$HOME/theos/bin/ldid"
           curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/download/v14.0.0-1/iOSToolchain.tar.xz | tar -xJf - -C "$HOME/theos/toolchain/linux/iphone" --strip-components=1 || \
             curl -fsSL https://github.com/sbingner/llvm-project/releases/latest/download/linux-ios-arm64e-clang-toolchain.tar.lzma | tar --lzma -xf - -C "$HOME/theos/toolchain/linux/iphone" --strip-components=1
-          curl -fsSL https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz | tar -xJf - -C "$HOME/theos/sdks"
+          curl -fsSL https://github.com/theos/sdks/releases/latest/download/iPhoneOS14.5.sdk.tar.xz | tar -xJf - -C "$HOME/theos/sdks"
 
       - name: Build rootless .deb
         run: |
