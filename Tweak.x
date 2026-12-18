@@ -3,6 +3,8 @@
 #import <os/log.h>
 #import <dlfcn.h>
 #import <notify.h>
+#import <stdio.h>
+#import <stdlib.h>
 #import <substrate.h>
 
 static const int32_t kMicrosoftVendorID  = 0x045E;
@@ -13,8 +15,11 @@ static const int32_t kXboxSeriesXSBLEPID = 0x0B13;
 static os_log_t g_xboxNeoLog = NULL;
 static CFStringRef g_keyVendorID = NULL;
 static CFStringRef g_keyProductID = NULL;
+static CFStringRef g_keyEnabled = NULL;
+static CFStringRef g_keySpoofUSB = NULL;
+static CFStringRef g_keyTargetPID = NULL;
 
-// Runtime preferences (loaded safely with pure C/CF)
+// Runtime preferences (pure C/CoreFoundation — zero ObjC literal strings for arm64e PAC safety)
 static BOOL g_enabled = YES;
 static BOOL g_spoofUSB = YES;
 static int32_t g_targetPID = kXboxSeriesXSBLEPID;
@@ -26,41 +31,84 @@ static os_log_t XboxNeoLog(void) {
     return g_xboxNeoLog;
 }
 
-static void EnsureHIDKeys(void) {
-    if (!g_keyVendorID) {
-        g_keyVendorID = CFStringCreateWithCString(kCFAllocatorDefault, "VendorID", kCFStringEncodingUTF8);
+static void EnsureCFKeys(void) {
+    if (!g_keyVendorID)  g_keyVendorID  = CFStringCreateWithCString(kCFAllocatorDefault, "VendorID",  kCFStringEncodingUTF8);
+    if (!g_keyProductID) g_keyProductID = CFStringCreateWithCString(kCFAllocatorDefault, "ProductID", kCFStringEncodingUTF8);
+    if (!g_keyEnabled)   g_keyEnabled   = CFStringCreateWithCString(kCFAllocatorDefault, "enabled",   kCFStringEncodingUTF8);
+    if (!g_keySpoofUSB)  g_keySpoofUSB  = CFStringCreateWithCString(kCFAllocatorDefault, "spoofUSB",  kCFStringEncodingUTF8);
+    if (!g_keyTargetPID) g_keyTargetPID = CFStringCreateWithCString(kCFAllocatorDefault, "targetPID", kCFStringEncodingUTF8);
+}
+
+static CFDictionaryRef LoadPlistFromPath(const char *path) {
+    FILE *fp = fopen(path, "rb");
+    if (!fp) {
+        return NULL;
     }
-    if (!g_keyProductID) {
-        g_keyProductID = CFStringCreateWithCString(kCFAllocatorDefault, "ProductID", kCFStringEncodingUTF8);
+    if (fseek(fp, 0, SEEK_END) != 0) {
+        fclose(fp);
+        return NULL;
     }
+    long len = ftell(fp);
+    if (len <= 0 || len > 1024 * 1024) {
+        fclose(fp);
+        return NULL;
+    }
+    rewind(fp);
+    uint8_t *buf = (uint8_t *)malloc((size_t)len);
+    if (!buf) {
+        fclose(fp);
+        return NULL;
+    }
+    size_t nread = fread(buf, 1, (size_t)len, fp);
+    fclose(fp);
+    if (nread != (size_t)len) {
+        free(buf);
+        return NULL;
+    }
+    CFDataRef data = CFDataCreate(kCFAllocatorDefault, buf, (CFIndex)len);
+    free(buf);
+    if (!data) {
+        return NULL;
+    }
+    CFPropertyListRef plist = CFPropertyListCreateWithData(kCFAllocatorDefault, data, kCFPropertyListImmutable, NULL, NULL);
+    CFRelease(data);
+    if (!plist || CFGetTypeID(plist) != CFDictionaryGetTypeID()) {
+        if (plist) CFRelease(plist);
+        return NULL;
+    }
+    return (CFDictionaryRef)plist;
 }
 
 static void LoadPreferences(void) {
-    @autoreleasepool {
-        NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:@"/var/jb/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist"];
-        if (!prefs) {
-            prefs = [NSDictionary dictionaryWithContentsOfFile:@"/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist"];
-        }
-        if (prefs) {
-            id en = prefs[@"enabled"];
-            g_enabled = en ? [en boolValue] : YES;
-
-            id usb = prefs[@"spoofUSB"];
-            g_spoofUSB = usb ? [usb boolValue] : YES;
-
-            id tpid = prefs[@"targetPID"];
-            if (tpid && [tpid intValue] > 0) {
-                g_targetPID = [tpid intValue];
-            } else {
-                g_targetPID = kXboxSeriesXSBLEPID;
-            }
-        } else {
-            g_enabled = YES;
-            g_spoofUSB = YES;
-            g_targetPID = kXboxSeriesXSBLEPID;
-        }
-        os_log_info(XboxNeoLog(), "Prefs loaded: enabled=%d spoofUSB=%d targetPID=0x%04X", g_enabled, g_spoofUSB, g_targetPID);
+    EnsureCFKeys();
+    CFDictionaryRef prefs = LoadPlistFromPath("/var/jb/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist");
+    if (!prefs) {
+        prefs = LoadPlistFromPath("/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist");
     }
+
+    g_enabled = YES;
+    g_spoofUSB = YES;
+    g_targetPID = kXboxSeriesXSBLEPID;
+
+    if (prefs) {
+        CFTypeRef en = CFDictionaryGetValue(prefs, g_keyEnabled);
+        if (en && CFGetTypeID(en) == CFBooleanGetTypeID()) {
+            g_enabled = CFBooleanGetValue((CFBooleanRef)en) ? YES : NO;
+        }
+        CFTypeRef usb = CFDictionaryGetValue(prefs, g_keySpoofUSB);
+        if (usb && CFGetTypeID(usb) == CFBooleanGetTypeID()) {
+            g_spoofUSB = CFBooleanGetValue((CFBooleanRef)usb) ? YES : NO;
+        }
+        CFTypeRef tpid = CFDictionaryGetValue(prefs, g_keyTargetPID);
+        if (tpid && CFGetTypeID(tpid) == CFNumberGetTypeID()) {
+            int32_t v = 0;
+            if (CFNumberGetValue((CFNumberRef)tpid, kCFNumberSInt32Type, &v) && v > 0) {
+                g_targetPID = v;
+            }
+        }
+        CFRelease(prefs);
+    }
+    os_log_info(XboxNeoLog(), "Prefs loaded: enabled=%d spoofUSB=%d targetPID=0x%04X", g_enabled, g_spoofUSB, g_targetPID);
 }
 
 static inline BOOL IsXboxNanoPID(int32_t pid) {
@@ -82,7 +130,7 @@ static CFDictionaryRef CopyPatchedHIDPropertiesIfXboxNano(CFDictionaryRef proper
     if (!properties || CFGetTypeID(properties) != CFDictionaryGetTypeID()) {
         return NULL;
     }
-    EnsureHIDKeys();
+    EnsureCFKeys();
     CFTypeRef vidRef = CFDictionaryGetValue(properties, g_keyVendorID);
     CFTypeRef pidRef = CFDictionaryGetValue(properties, g_keyProductID);
     if (!vidRef || !pidRef ||
@@ -146,7 +194,7 @@ static void *hooked_IOHIDUserDeviceCreate(CFAllocatorRef allocator, CFDictionary
     return res;
 }
 
-// MARK: - _GCDevicePIDVIDMatchingFilter hook (GameController.framework, iOS 14–17+)
+// MARK: - _GCDevicePIDVIDMatchingFilter hook (GameController.framework)
 
 @interface _GCDevicePIDVIDMatchingFilter : NSObject
 - (instancetype)initWithVendorID:(NSNumber *)vendorID productIDs:(NSArray<NSNumber *> *)productIDs;
@@ -179,7 +227,7 @@ static BOOL ServiceHasMicrosoftVendorID(void *service) {
     if (!orig_IOHIDServiceClientCopyProperty || !service) {
         return NO;
     }
-    EnsureHIDKeys();
+    EnsureCFKeys();
     CFTypeRef vidRef = orig_IOHIDServiceClientCopyProperty(service, g_keyVendorID);
     if (!vidRef) {
         return NO;
@@ -200,7 +248,7 @@ static CFTypeRef hooked_IOHIDServiceClientCopyProperty(void *service, CFStringRe
         return result;
     }
 
-    EnsureHIDKeys();
+    EnsureCFKeys();
     if (CFEqual(key, g_keyProductID) && CFGetTypeID(result) == CFNumberGetTypeID()) {
         int32_t pid = 0;
         if (CFNumberGetValue((CFNumberRef)result, kCFNumberSInt32Type, &pid) &&
@@ -222,7 +270,7 @@ static BOOL DeviceHasMicrosoftVendorID(void *device) {
     if (!orig_IOHIDDeviceGetProperty || !device) {
         return NO;
     }
-    EnsureHIDKeys();
+    EnsureCFKeys();
     CFTypeRef vidRef = orig_IOHIDDeviceGetProperty(device, g_keyVendorID);
     if (!vidRef || CFGetTypeID(vidRef) != CFNumberGetTypeID()) {
         return NO;
@@ -237,7 +285,7 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
         return result;
     }
 
-    EnsureHIDKeys();
+    EnsureCFKeys();
     if (CFEqual(key, g_keyProductID) && CFGetTypeID(result) == CFNumberGetTypeID()) {
         int32_t pid = 0;
         if (CFNumberGetValue((CFNumberRef)result, kCFNumberSInt32Type, &pid) &&
@@ -256,7 +304,7 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
     return result;
 }
 
-// MARK: - Obj-C GCHIDDevice & GCHIDDeviceSnapshot hooks (iOS 15–17+)
+// MARK: - Obj-C GCHIDDevice & GCHIDDeviceSnapshot hooks
 
 @interface GCHIDDevice : NSObject
 - (NSNumber *)vendorID;
@@ -285,7 +333,8 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
 
 - (id)valueForHIDDeviceKey:(NSString *)key {
     id val = %orig;
-    if ([key isEqualToString:@"ProductID"] && [val isKindOfClass:[NSNumber class]]) {
+    EnsureCFKeys();
+    if (key && CFEqual((__bridge CFStringRef)key, g_keyProductID) && [val isKindOfClass:[NSNumber class]]) {
         int32_t pid = [(NSNumber *)val intValue];
         if (IsXboxNanoPID(pid)) {
             NSNumber *vid = [self vendorID];
@@ -314,7 +363,8 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
 
 - (id)valueForHIDDeviceKey:(NSString *)key {
     id val = %orig;
-    if ([key isEqualToString:@"ProductID"] && [val isKindOfClass:[NSNumber class]]) {
+    EnsureCFKeys();
+    if (key && CFEqual((__bridge CFStringRef)key, g_keyProductID) && [val isKindOfClass:[NSNumber class]]) {
         int32_t pid = [(NSNumber *)val intValue];
         if (IsXboxNanoPID(pid)) {
             NSNumber *vid = [self vendorID];
