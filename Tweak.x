@@ -9,13 +9,13 @@ static const int32_t kXboxNanoUSBPID          = 0x0B4E;
 static const int32_t kXboxNanoBLEPID          = 0x0B4F;
 static const int32_t kXboxSeriesXSBLEPID      = 0x0B13;
 
+static os_log_t g_xboxNeoLog = NULL;
+
 static os_log_t XboxNeoLog(void) {
-    static os_log_t log = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        log = os_log_create("com.fazebuns.xboxneo16", "hid");
-    });
-    return log;
+    if (!g_xboxNeoLog) {
+        g_xboxNeoLog = os_log_create("com.fazebuns.xboxneo16", "hid");
+    }
+    return g_xboxNeoLog;
 }
 
 static inline BOOL IsXboxNanoPID(int32_t pid) {
