@@ -33,12 +33,19 @@ THEOS_PACKAGE_SCHEME=rootless make clean package FINALPACKAGE=1
 
 Push to `main` or trigger the **Build Rootless Package** workflow manually from the **Actions** tab to produce a downloadable `.deb` artifact.
 
+## Approaches
+
+1. **iOS 16 Rootless Tweak (`Tweak.x`)** — Runtime PID aliasing (`0x045E:0x0B4F` / `0x0B4E` → `0x0B13`) inside `gamecontrollerd` and `GameControllerFoundation` for jailbroken iOS 16 devices (Dopamine / ElleKit).
+2. **Flipper Zero + ESP32 Hardware Bridge ([docs/flipper-esp32-bridge.md](docs/flipper-esp32-bridge.md))** — Hardware BLE/USB HID bridge plan for connecting the Xbox Nano through an ESP32 dev board + Flipper Zero (works on both jailbroken and stock iOS).
+
 ## Status
 
 - [x] Project scaffold, MIT license, and rootless CI build workflow
 - [x] Runtime `GCHIDServiceInfo` and `IOHIDServiceClientCopyProperty` PID aliasing
+- [x] Flipper Zero + ESP32 bridge architecture & UART protocol plan
 - [ ] Live HID report descriptor verification against `0x0B13`
 - [ ] On-device iOS 16.5 verification and optional Action Button mapping
+- [ ] ESP32 firmware + Flipper Zero `.fap` implementation
 
 ## License
 

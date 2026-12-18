@@ -25,10 +25,9 @@ jobs:
           curl -fsSL https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz | tar -xJf - -C "$HOME/theos/sdks"
 
       - name: Build rootless .deb
-        env:
-          THEOS: ${{ runner.home }}/theos
-          THEOS_PACKAGE_SCHEME: rootless
         run: |
+          export THEOS="$HOME/theos"
+          export THEOS_PACKAGE_SCHEME=rootless
           make package FINALPACKAGE=1
 
       - name: Upload .deb artifact
