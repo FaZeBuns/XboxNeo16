@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Compatibility Layer</string>
+			<key>footerText</key>
+			<string>Aliases Xbox Nano ("Neo") BLE (0x0B4F) and USB-C (0x0B4E) Product IDs to a native iOS Xbox controller profile. Reconnect your controller after changing settings.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.fazebuns.xboxneo16</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Enable XboxNeo16</string>
+			<key>PostNotification</key>
+			<string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.fazebuns.xboxneo16</string>
+			<key>key</key>
+			<string>spoofUSB</string>
+			<key>label</key>
+			<string>Also Support USB-C Wired (0x0B4E)</string>
+			<key>PostNotification</key>
+			<string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+			<key>default</key>
+			<integer>2835</integer>
+			<key>defaults</key>
+			<string>com.fazebuns.xboxneo16</string>
+			<key>key</key>
+			<string>targetPID</string>
+			<key>label</key>
+			<string>Target iOS Profile</string>
+			<key>validValues</key>
+			<array>
+				<integer>2835</integer>
+				<integer>2848</integer>
+				<integer>765</integer>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>Xbox Series X|S BLE (0x0B13 — iOS 14.5+)</string>
+				<string>Xbox One S BLE (0x0B20 — iOS 14+)</string>
+				<string>Xbox One S Legacy (0x02FD — iOS 13+)</string>
+			</array>
+			<key>PostNotification</key>
+			<string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Quick Connect &amp; Controls</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Open Bluetooth Settings</string>
+			<key>action</key>
+			<string>openBluetoothSettings</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Open Game Controller Settings</string>
+			<key>action</key>
+			<string>openGameControllerSettings</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Refresh Controller Status</string>
+			<key>action</key>
+			<string>refreshStatus</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Open Source</string>
+			<key>footerText</key>
+			<string>XboxNeo16 v1.0.0 — Free &amp; Open Source under the MIT License.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Source Code on GitHub</string>
+			<key>action</key>
+			<string>openGitHub</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>XboxNeo16</string>
+</dict>
+</plist>

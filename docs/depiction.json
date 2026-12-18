@@ -1,0 +1,40 @@
+{
+  "minVersion": "0.1",
+  "headerImage": "https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/banner.png",
+  "tintColor": "#107C10",
+  "tabs": [
+    {
+      "tabname": "Details",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "XboxNeo16"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken iOS 13–17+ (both **Rootless** and **Rootful**) without updating iOS.\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS recognizes the Xbox Nano as an official Xbox Wireless Controller.\n- **All 18 Inputs + Rumble:** Full support for dual analog sticks, analog triggers, D-pad, ABXY, bumpers, Share/Action button, and 4-motor PID rumble.\n- **Custom Settings Panel:** Live connected controller indicator, target profile selector (`0x0B13` Series X|S, `0x0B20` Xbox One S, `0x02FD` Legacy iOS 13), and one-tap Bluetooth & Game Controller shortcuts.\n- **100% Free & Open Source (MIT License).**"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "View Source on GitHub",
+          "action": "https://github.com/FaZeBuns/XboxNeo16"
+        }
+      ]
+    },
+    {
+      "tabname": "Changelog",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.0.0 — Initial Public Release"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Added arm64e PAC-safe `BTLEServer` `IOHIDUserDeviceCreateWithOptions` hook.\n- Added custom **XboxNeo16** Settings panel with live connection status, profile switcher, and quick Bluetooth buttons.\n- Added Rootless (`iphoneos-arm64`) and Rootful (`iphoneos-arm`) packages."
+        }
+      ]
+    }
+  ]
+}

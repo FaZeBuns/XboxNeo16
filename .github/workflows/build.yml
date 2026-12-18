@@ -1,14 +1,15 @@
-name: Build Rootless Package
+name: Build Packages (Rootless & Rootful)
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build-ios-deb:
+  build-ios-debs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
@@ -19,7 +20,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential git perl libio-compress-lzma-perl curl wget unzip xz-utils fakeroot dpkg libtinfo5 libxml2
 
-      - name: Install Theos, Linux iOS Toolchain, ldid & iOS 16.5 SDK
+      - name: Install Theos, Linux iOS Toolchain, ldid & iOS SDK
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
           mkdir -p "$HOME/theos/toolchain/linux/iphone" "$HOME/theos/sdks" "$HOME/theos/bin"
@@ -29,15 +30,24 @@ jobs:
             curl -fsSL https://github.com/sbingner/llvm-project/releases/latest/download/linux-ios-arm64e-clang-toolchain.tar.lzma | tar --lzma -xf - -C "$HOME/theos/toolchain/linux/iphone" --strip-components=1
           curl -fsSL https://github.com/theos/sdks/releases/latest/download/iPhoneOS14.5.sdk.tar.xz | tar -xJf - -C "$HOME/theos/sdks"
 
-      - name: Build rootless .deb
+      - name: Build Rootless .deb (iphoneos-arm64 — iOS 15–17+ Dopamine/palera1n)
         run: |
           export THEOS="$HOME/theos"
           export PATH="$HOME/theos/bin:$PATH"
-          export THEOS_PACKAGE_SCHEME=rootless
-          make package FINALPACKAGE=1
+          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          mkdir -p dist
+          cp packages/*.deb dist/
 
-      - name: Upload .deb artifact
+      - name: Build Rootful .deb (iphoneos-arm — iOS 13–16 Cydia/unc0ver/checkra1n)
+        run: |
+          export THEOS="$HOME/theos"
+          export PATH="$HOME/theos/bin:$PATH"
+          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=
+          cp packages/*.deb dist/
+          ls -la dist/
+
+      - name: Upload .deb artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: XboxNeo16-rootless-deb
-          path: packages/*.deb
+          name: XboxNeo16-debs
+          path: dist/*.deb
