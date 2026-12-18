@@ -17,12 +17,14 @@ jobs:
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git perl libio-compress-lzma-perl curl wget unzip xz-utils fakeroot dpkg ldid
+          sudo apt-get install -y build-essential git perl libio-compress-lzma-perl curl wget unzip xz-utils fakeroot dpkg
 
-      - name: Install Theos, Linux iOS Toolchain & iOS 16.5 SDK
+      - name: Install Theos, Linux iOS Toolchain, ldid & iOS 16.5 SDK
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
-          mkdir -p "$HOME/theos/toolchain/linux/iphone" "$HOME/theos/sdks"
+          mkdir -p "$HOME/theos/toolchain/linux/iphone" "$HOME/theos/sdks" "$HOME/theos/bin"
+          curl -fsSL https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64 -o "$HOME/theos/bin/ldid"
+          chmod +x "$HOME/theos/bin/ldid"
           curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/download/v14.0.0-1/iOSToolchain.tar.xz | tar -xJf - -C "$HOME/theos/toolchain/linux/iphone" --strip-components=1 || \
             curl -fsSL https://github.com/sbingner/llvm-project/releases/latest/download/linux-ios-arm64e-clang-toolchain.tar.lzma | tar --lzma -xf - -C "$HOME/theos/toolchain/linux/iphone" --strip-components=1
           curl -fsSL https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz | tar -xJf - -C "$HOME/theos/sdks"
@@ -30,6 +32,7 @@ jobs:
       - name: Build rootless .deb
         run: |
           export THEOS="$HOME/theos"
+          export PATH="$HOME/theos/bin:$PATH"
           export THEOS_PACKAGE_SCHEME=rootless
           make package FINALPACKAGE=1
 
