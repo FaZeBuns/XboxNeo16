@@ -8,6 +8,22 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
+			<string>Live Controller Tester</string>
+			<key>footerText</key>
+			<string>Test all buttons, analog sticks, triggers, and D-pad live right inside Settings.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Open Live Controller Tester</string>
+			<key>action</key>
+			<string>openLiveTester</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
 			<string>Compatibility Layer</string>
 			<key>footerText</key>
 			<string>Aliases Xbox Nano ("Neo") BLE (0x0B4F) and USB-C (0x0B4E) Product IDs to a native iOS Xbox controller profile. Reconnect your controller after changing settings.</string>
@@ -104,7 +120,7 @@
 			<key>label</key>
 			<string>Open Source</string>
 			<key>footerText</key>
-			<string>XboxNeo16 v1.0.0 — Free &amp; Open Source under the MIT License.</string>
+			<string>XboxNeo16 v1.1.0 — Free &amp; Open Source under the MIT License.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
