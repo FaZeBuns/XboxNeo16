@@ -1,0 +1,23 @@
+# Theos build artifacts
+.theos/
+packages/
+obj/
+*.deb
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local logs, dumps & environment files (never commit private device data)
+*.log
+*.txt
+*.plist.local
+.env
+.env.*
+dumps/
+logs/

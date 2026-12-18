@@ -1,0 +1,38 @@
+name: Build Rootless Package
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Theos dependencies
+        run: |
+          brew install ldid xz
+
+      - name: Install Theos & iOS 16.5 SDK
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          mkdir -p "$HOME/theos/sdks"
+          curl -fsSL https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz | tar -xJf - -C "$HOME/theos/sdks"
+
+      - name: Build rootless .deb
+        env:
+          THEOS: ${{ runner.home }}/theos
+          THEOS_PACKAGE_SCHEME: rootless
+        run: |
+          make package FINALPACKAGE=1
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XboxNeo16-rootless-deb
+          path: packages/*.deb
