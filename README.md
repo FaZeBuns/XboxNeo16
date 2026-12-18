@@ -47,6 +47,23 @@ Push to `main` or trigger the **Build Rootless Package** workflow manually from 
 - [ ] On-device iOS 16.5 verification and optional Action Button mapping
 - [ ] ESP32 firmware + Flipper Zero `.fap` implementation
 
+## Repository Layout
+
+```text
+XboxNeo16/
+├── Tweak.x                         # iOS 16 rootless runtime PID alias hooks
+├── Makefile / control / *.plist    # Theos rootless package build config
+├── bridge/
+│   ├── protocol.h                  # Shared 18-byte UART frame + CRC-8 protocol
+│   ├── esp32/                      # PlatformIO scaffold (ESP32-S3 / WROOM / S2)
+│   └── flipper_app/                # Flipper Zero .fap app scaffold
+├── tools/
+│   └── dump_xbox_nano_hid.ps1      # Windows VID/PID & HID inspection helper
+├── docs/
+│   └── flipper-esp32-bridge.md     # Flipper Zero + ESP32 bridge architecture
+└── .github/workflows/build.yml     # Automated rootless .deb CI build
+```
+
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.

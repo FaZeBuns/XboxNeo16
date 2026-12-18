@@ -1,0 +1,11 @@
+App(
+    appid="xbox_neo_bridge",
+    name="Xbox Neo Bridge",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="xbox_neo_bridge_app",
+    stack_size=2 * 1024,
+    fap_category="Bluetooth",
+    fap_version=(0, 1),
+    fap_author="FaZeBuns",
+    fap_description="Bridges Xbox Nano (Neo) gamepad UART frames from an ESP32 devboard to BLE HID.",
+)
