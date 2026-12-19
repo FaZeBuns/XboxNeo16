@@ -102,14 +102,6 @@
 			<key>cell</key>
 			<string>PSButtonCell</string>
 			<key>label</key>
-			<string>Open Game Controller Settings</string>
-			<key>action</key>
-			<string>openGameControllerSettings</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSButtonCell</string>
-			<key>label</key>
 			<string>Refresh Controller Status</string>
 			<key>action</key>
 			<string>refreshStatus</string>
@@ -120,7 +112,7 @@
 			<key>label</key>
 			<string>Open Source</string>
 			<key>footerText</key>
-			<string>XboxNeo16 v1.1.0 — Free &amp; Open Source under the MIT License.</string>
+			<string>XboxNeo16 v1.2.0 — Free &amp; Open Source under the MIT License.</string>
 		</dict>
 		<dict>
 			<key>cell</key>

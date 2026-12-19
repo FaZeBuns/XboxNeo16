@@ -3,6 +3,7 @@
 packages/
 obj/
 *.deb
+!docs/debs/*.deb
 
 # OS & editor files
 .DS_Store

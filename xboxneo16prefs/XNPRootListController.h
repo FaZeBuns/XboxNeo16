@@ -4,7 +4,6 @@
 @interface XNPRootListController : PSListController
 - (void)openLiveTester;
 - (void)openBluetoothSettings;
-- (void)openGameControllerSettings;
 - (void)refreshStatus;
 - (void)openGitHub;
 @end

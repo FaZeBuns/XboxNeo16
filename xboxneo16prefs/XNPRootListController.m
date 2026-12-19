@@ -442,10 +442,6 @@ static UIColor *XNPXboxGreen(void) {
     [self openSensitiveSettingsURL:@"prefs:root=Bluetooth"];
 }
 
-- (void)openGameControllerSettings {
-    [self openSensitiveSettingsURL:@"prefs:root=General&path=GAME_CONTROLLER"];
-}
-
 - (void)openGitHub {
     NSURL *url = [NSURL URLWithString:@"https://github.com/FaZeBuns/XboxNeo16"];
     [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
