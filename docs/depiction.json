@@ -1,6 +1,6 @@
 {
   "minVersion": "0.1",
-  "headerImage": "https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/banner.png",
+  "headerImage": "https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/banner.png",
   "tintColor": "#008CEB",
   "tabs": [
     {
@@ -13,7 +13,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13–17+** (both **Rootless** and **Rootful**) — without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings → XboxNeo16 → Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **All 18 Inputs + 4-Motor Rumble:** Verified 1:1 HID compatibility with Xbox Series X|S BLE (`0x0B13`).\n- **Multi-iOS Profile Switcher:** Choose `0x0B13` (iOS 14.5+), `0x0B20` (iOS 14+), or `0x02FD` (iOS 13+).\n- **100% Free & Open Source (MIT License).**"
+          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13â€“17+** (both **Rootless** and **Rootful**) â€” without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings â†’ XboxNeo16 â†’ Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **All 18 Inputs + 4-Motor Rumble:** Verified 1:1 HID compatibility with Xbox Series X|S BLE (`0x0B13`).\n- **Multi-iOS Profile Switcher:** Choose `0x0B13` (iOS 14.5+), `0x0B20` (iOS 14+), or `0x02FD` (iOS 13+).\n- **100% Free & Open Source (MIT License).**"
         },
         {
           "class": "DepictionScreenshotsView",
@@ -22,11 +22,11 @@
           "screenshots": [
             {
               "accessibilityText": "XboxNeo16 Banner",
-              "url": "https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/banner.png"
+              "url": "https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/banner.png"
             },
             {
               "accessibilityText": "XboxNano Blue-Glow Icon",
-              "url": "https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/icon.png"
+              "url": "https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/icon.png"
             }
           ]
         },
@@ -45,7 +45,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Compatibility",
-          "text": "iOS 13.0 – 17.x (Rootless & Rootful)"
+          "text": "iOS 13.0 â€“ 17.x (Rootless & Rootful)"
         },
         {
           "class": "DepictionTableTextView",
@@ -67,12 +67,12 @@
         {
           "class": "DepictionTableButtonView",
           "title": "Source Code on GitHub",
-          "action": "https://github.com/FaZeBuns/XboxNeo16"
+          "action": "https://github.com/FaZeBuns/xboxneo16"
         },
         {
           "class": "DepictionTableButtonView",
           "title": "Report a Bug / Request Feature",
-          "action": "https://github.com/FaZeBuns/XboxNeo16/issues"
+          "action": "https://github.com/FaZeBuns/xboxneo16/issues"
         },
         {
           "class": "DepictionTableButtonView",
@@ -87,7 +87,7 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
-          "title": "1.3.0 — Visual Controller Overlay & Full Sileo Depiction"
+          "title": "1.3.0 â€” Visual Controller Overlay & Full Sileo Depiction"
         },
         {
           "class": "DepictionMarkdownView",
@@ -95,7 +95,7 @@
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "1.2.1 — Real White Xbox Nano Artwork"
+          "title": "1.2.1 â€” Real White Xbox Nano Artwork"
         },
         {
           "class": "DepictionMarkdownView",
@@ -103,7 +103,7 @@
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "1.1.0 — Built-in Live Tester & Working Shortcuts"
+          "title": "1.1.0 â€” Built-in Live Tester & Working Shortcuts"
         },
         {
           "class": "DepictionMarkdownView",
@@ -111,7 +111,7 @@
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "1.0.0 — Initial Public Release"
+          "title": "1.0.0 â€” Initial Public Release"
         },
         {
           "class": "DepictionMarkdownView",

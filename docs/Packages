@@ -2,14 +2,14 @@ Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
 Version: 1.3.0
 Architecture: iphoneos-arm
-Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13â€“17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
+Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13Ã¢â‚¬â€œ17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
 Maintainer: FaZeBuns
 Author: FaZeBuns
 Section: Tweaks
 Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
-Icon: https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/icon.png
-Depiction: https://fazebuns.github.io/XboxNeo16/
-SileoDepiction: https://fazebuns.github.io/XboxNeo16/depiction.json
+Icon: https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/icon.png
+Depiction: https://fazebuns.github.io/xboxneo16/
+SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
 Filename: ./debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm.deb
 Size: 227966
 MD5sum: bb0af7ceeaab065b4d2bb7bfab7ab2e4
@@ -20,14 +20,14 @@ Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
 Version: 1.3.0
 Architecture: iphoneos-arm64
-Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13â€“17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
+Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13Ã¢â‚¬â€œ17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
 Maintainer: FaZeBuns
 Author: FaZeBuns
 Section: Tweaks
 Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
-Icon: https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/icon.png
-Depiction: https://fazebuns.github.io/XboxNeo16/
-SileoDepiction: https://fazebuns.github.io/XboxNeo16/depiction.json
+Icon: https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/icon.png
+Depiction: https://fazebuns.github.io/xboxneo16/
+SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
 Filename: ./debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm64.deb
 Size: 227792
 MD5sum: 55954c370ed4f24599956b7f1180e230

@@ -9,14 +9,14 @@
 <h1 align="center">XboxNeo16</h1>
 
 <p align="center">
-  <strong>Free, open-source Xbox Nano ("Neo") Controller compatibility layer for jailbroken iOS 13–17+ (Rootless &amp; Rootful)</strong><br/>
+  <strong>Free, open-source Xbox Nano ("Neo") Controller compatibility layer for jailbroken iOS 13â€“17+ (Rootless &amp; Rootful)</strong><br/>
   + Flipper Zero &amp; ESP32 hardware bridge for non-jailbroken devices
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-107C10.svg" alt="MIT License" /></a>
-  <a href="https://github.com/FaZeBuns/XboxNeo16/releases"><img src="https://img.shields.io/github/v/release/FaZeBuns/XboxNeo16?color=107C10" alt="Latest Release" /></a>
-  <a href="https://github.com/FaZeBuns/XboxNeo16/actions/workflows/build.yml"><img src="https://github.com/FaZeBuns/XboxNeo16/actions/workflows/build.yml/badge.svg" alt="Build Status" /></a>
+  <a href="https://github.com/FaZeBuns/xboxneo16/releases"><img src="https://img.shields.io/github/v/release/FaZeBuns/xboxneo16?color=107C10" alt="Latest Release" /></a>
+  <a href="https://github.com/FaZeBuns/xboxneo16/actions/workflows/build.yml"><img src="https://github.com/FaZeBuns/xboxneo16/actions/workflows/build.yml/badge.svg" alt="Build Status" /></a>
 </p>
 
 ---
@@ -29,16 +29,16 @@ Because older iOS versions predate the `0x0B4F` / `0x0B4E` Product IDs, iOS pair
 
 ## Features
 
-- **Broad iOS Compatibility (iOS 13–17+):**
+- **Broad iOS Compatibility (iOS 13â€“17+):**
   - **Rootless (`iphoneos-arm64`):** Dopamine, palera1n rootless, Sileo, Zebra.
   - **Rootful (`iphoneos-arm`):** Cydia, unc0ver, Taurine, checkra1n, palera1n rootful.
 - **Custom iOS Settings Panel (`XboxNeo16`):**
   - Live connected controller status card (updates automatically when you connect/disconnect).
   - Master enable toggle + USB-C (`0x0B4E`) toggle.
   - **Target iOS Profile Picker:**
-    - `0x0B13` — Xbox Series X|S BLE (recommended for iOS 14.5+)
-    - `0x0B20` — Xbox One S BLE (for iOS 14.0–14.4)
-    - `0x02FD` — Legacy Xbox One S (for iOS 13.x)
+    - `0x0B13` â€” Xbox Series X|S BLE (recommended for iOS 14.5+)
+    - `0x0B20` â€” Xbox One S BLE (for iOS 14.0â€“14.4)
+    - `0x02FD` â€” Legacy Xbox One S (for iOS 13.x)
   - One-tap shortcuts to **Bluetooth Settings** and **Game Controller Settings**.
 - **arm64e PAC-Safe:** Uses pure CoreFoundation runtime-allocated keys (`CFStringCreateWithCString`) so `BTLEServer` never hits pointer authentication faults on A12+ devices.
 - **Full 18 Inputs + 4-Motor Rumble:** Dual sticks, analog triggers, D-pad, ABXY, bumpers, View/Menu/Xbox, Share/Action button, and PID rumble.
@@ -48,10 +48,10 @@ Because older iOS versions predate the `0x0B4F` / `0x0B4E` Product IDs, iOS pair
 
 ## Installation
 
-### Option 1 — Download `.deb` from Releases (Recommended)
-1. Go to [**Releases**](https://github.com/FaZeBuns/XboxNeo16/releases) and download:
-   - **`com.fazebuns.xboxneo16_*_iphoneos-arm64.deb`** for **Rootless** jailbreaks (Dopamine / iOS 15–17+).
-   - **`com.fazebuns.xboxneo16_*_iphoneos-arm.deb`** for **Rootful** jailbreaks (Cydia / unc0ver / checkra1n / iOS 13–16).
+### Option 1 â€” Download `.deb` from Releases (Recommended)
+1. Go to [**Releases**](https://github.com/FaZeBuns/xboxneo16/releases) and download:
+   - **`com.fazebuns.xboxneo16_*_iphoneos-arm64.deb`** for **Rootless** jailbreaks (Dopamine / iOS 15â€“17+).
+   - **`com.fazebuns.xboxneo16_*_iphoneos-arm.deb`** for **Rootful** jailbreaks (Cydia / unc0ver / checkra1n / iOS 13â€“16).
 2. Open the `.deb` in **Sileo**, **Cydia**, **Zebra**, or **Filza**, or install over SSH:
    ```bash
    # Rootless
@@ -62,12 +62,12 @@ Because older iOS versions predate the `0x0B4F` / `0x0B4E` Product IDs, iOS pair
    dpkg -i com.fazebuns.xboxneo16_1.0.0_iphoneos-arm.deb
    killall -9 BTLEServer gamecontrollerd
    ```
-3. Pair your **Xbox Nano Controller** in **Settings → Bluetooth** (or via **Settings → XboxNeo16 → Open Bluetooth Settings**).
+3. Pair your **Xbox Nano Controller** in **Settings â†’ Bluetooth** (or via **Settings â†’ XboxNeo16 â†’ Open Bluetooth Settings**).
 
-### Option 2 — Add Cydia / Sileo / Zebra Repo
+### Option 2 â€” Add Cydia / Sileo / Zebra Repo
 Add this repo URL once GitHub Pages is enabled for `docs/`:
 ```text
-https://fazebuns.github.io/XboxNeo16/
+https://fazebuns.github.io/xboxneo16/
 ```
 
 ---
@@ -77,7 +77,7 @@ https://fazebuns.github.io/XboxNeo16/
 Anyone can customize and build both `.deb` packages locally using [Theos](https://theos.dev) (on macOS, Linux, or directly on a jailbroken iPhone):
 
 ```bash
-git clone https://github.com/FaZeBuns/XboxNeo16.git
+git clone https://github.com/FaZeBuns/xboxneo16.git
 cd XboxNeo16
 
 # Build Rootless (.deb for iphoneos-arm64)
@@ -104,16 +104,16 @@ Full hardware-verified HID report documentation: **[docs/hid-spec.md](docs/hid-s
 
 ```text
 XboxNeo16/
-├── Tweak.x                         # PAC-safe BTLEServer + GameController hooks
-├── Makefile / control / *.plist    # Multi-scheme (rootless & rootful) Theos config
-├── xboxneo16prefs/                 # Custom iOS Settings PreferenceBundle + icons
-├── assets/                         # Custom controller icon & README banner
-├── bridge/                         # Flipper Zero (.fap) + ESP32 UART bridge scaffold
-├── tools/                          # Windows HID/VID/PID verification script
-├── docs/                           # Verified HID spec, bridge guide & Cydia/Sileo repo
-└── .github/workflows/build.yml     # Automated Rootless + Rootful .deb CI builds
+â”œâ”€â”€ Tweak.x                         # PAC-safe BTLEServer + GameController hooks
+â”œâ”€â”€ Makefile / control / *.plist    # Multi-scheme (rootless & rootful) Theos config
+â”œâ”€â”€ xboxneo16prefs/                 # Custom iOS Settings PreferenceBundle + icons
+â”œâ”€â”€ assets/                         # Custom controller icon & README banner
+â”œâ”€â”€ bridge/                         # Flipper Zero (.fap) + ESP32 UART bridge scaffold
+â”œâ”€â”€ tools/                          # Windows HID/VID/PID verification script
+â”œâ”€â”€ docs/                           # Verified HID spec, bridge guide & Cydia/Sileo repo
+â””â”€â”€ .github/workflows/build.yml     # Automated Rootless + Rootful .deb CI builds
 ```
 
 ## License
 
-Free and open source under the **[MIT License](LICENSE)**. Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Free and open source under the **[MIT License](LICENSE)**. Contributions are welcome â€” see [CONTRIBUTING.md](CONTRIBUTING.md).
