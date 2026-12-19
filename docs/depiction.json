@@ -13,11 +13,6 @@
           "title": "XboxNeo16"
         },
         {
-          "class": "DepictionMarkdownView",
-          "useSpacing": true,
-          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13-17+** (both **Rootless** and **Rootful**) without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings > XboxNeo16 > Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **System-Wide Button Remapper:** Remap A/B/X/Y/LB/RB/L3/R3 live at the HID layer with a one-tap Nintendo Layout preset.\n- **Custom Controller Rename:** Rename your Xbox Nano controller to any display name right inside Settings.\n- **Live Gradient Battery Bar:** Full-width Red-Orange-Green gradient battery progress bar & charging status in Settings.\n- **100% Free & Open Source (MIT License).**"
-        },
-        {
           "class": "DepictionScreenshotsView",
           "itemCornerRadius": 12,
           "itemSize": "{180, 390}",
@@ -39,6 +34,11 @@
               "url": "https://fazebuns.github.io/xboxneo16/screenshots/remapper.png"
             }
           ]
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "useSpacing": true,
+          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13-17+** (both **Rootless** and **Rootful**) without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings > XboxNeo16 > Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **System-Wide Button Remapper:** Remap A/B/X/Y/LB/RB/L3/R3 live at the HID layer with a one-tap Nintendo Layout preset.\n- **Custom Controller Rename:** Rename your Xbox Nano controller to any display name right inside Settings.\n- **Live Gradient Battery Bar:** Full-width Red-Orange-Green gradient battery progress bar & charging status in Settings.\n- **100% Free & Open Source (MIT License).**"
         },
         {
           "class": "DepictionSeparatorView"

@@ -29,6 +29,18 @@
   <a href="https://github.com/FaZeBuns/xboxneo16/actions/workflows/build.yml"><img src="https://github.com/FaZeBuns/xboxneo16/actions/workflows/build.yml/badge.svg" alt="Build Status" /></a>
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/demo.gif" alt="XboxNeo16 Live Demo" width="320" />
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/settings.png" alt="XboxNeo16 Settings" width="245" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="assets/screenshots/live-tester.png" alt="Live Controller Tester" width="245" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="assets/screenshots/remapper.png" alt="Button Remapper" width="245" />
+</p>
+
 ---
 
 ## Why XboxNeo16?
@@ -36,27 +48,6 @@
 The **Xbox Nano Controller** (project codename **"Neo"**) uses Microsoft's unified Xbox HID report layout (`VID: 0x045E`, `PID: 0x0B4F` BLE / `0x0B4E` USB-C), which is **1:1 identical** to the Xbox Series X|S BLE (`0x0B13`) input and rumble format ([verified hardware HID spec](docs/hid-spec.md)).
 
 Because older iOS versions predate the `0x0B4F` / `0x0B4E` Product IDs, iOS pairs the controller over Bluetooth LE but never binds it to `GCXboxGamepad`. **XboxNeo16** aliases `0x0B4F` / `0x0B4E` at kernel `IOHIDUserDevice` creation (`BTLEServer`) and inside `GameController`, unlocking **native system-wide support** across every game, emulator, and Xbox Remote Play without updating iOS!
-
-## Screenshots & Live Demo
-
-<p align="center">
-  <table>
-    <tr>
-      <td align="center"><strong>Live Demo</strong></td>
-      <td align="center"><strong>Settings Panel</strong></td>
-      <td align="center"><strong>Live Controller Tester</strong></td>
-      <td align="center"><strong>Button Remapper</strong></td>
-    </tr>
-    <tr>
-      <td align="center"><img src="assets/screenshots/demo.gif" alt="XboxNeo16 Live Demo" width="210" /></td>
-      <td align="center"><img src="assets/screenshots/settings.png" alt="XboxNeo16 Settings" width="210" /></td>
-      <td align="center"><img src="assets/screenshots/live-tester.png" alt="Live Controller Tester" width="210" /></td>
-      <td align="center"><img src="assets/screenshots/remapper.png" alt="Button Remapper" width="210" /></td>
-    </tr>
-  </table>
-</p>
-
----
 
 ## Features
 
