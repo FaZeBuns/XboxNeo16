@@ -1,7 +1,7 @@
 {
   "minVersion": "0.1",
   "class": "DepictionTabView",
-  "headerImage": "https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/banner.png",
+  "headerImage": "https://fazebuns.github.io/xboxneo16/banner.png",
   "tintColor": "#008CEB",
   "tabs": [
     {
@@ -14,7 +14,8 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13â€“17+** (both **Rootless** and **Rootful**) â€” without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings â†’ XboxNeo16 â†’ Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **All 18 Inputs + 4-Motor Rumble:** Verified 1:1 HID compatibility with Xbox Series X|S BLE (`0x0B13`).\n- **Multi-iOS Profile Switcher:** Choose `0x0B13` (iOS 14.5+), `0x0B20` (iOS 14+), or `0x02FD` (iOS 13+).\n- **100% Free & Open Source (MIT License).**"
+          "useSpacing": true,
+          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13-17+** (both **Rootless** and **Rootful**) without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings > XboxNeo16 > Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **Live Gradient Battery Bar:** Full-width Red-Orange-Green gradient battery progress bar & charging status in Settings.\n- **All 18 Inputs + 4-Motor Rumble:** Verified 1:1 HID compatibility with Xbox Series X|S BLE (`0x0B13`).\n- **100% Free & Open Source (MIT License).**"
         },
         {
           "class": "DepictionScreenshotsView",
@@ -23,11 +24,11 @@
           "screenshots": [
             {
               "accessibilityText": "XboxNeo16 Banner",
-              "url": "https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/banner.png"
+              "url": "https://fazebuns.github.io/xboxneo16/banner.png"
             },
             {
               "accessibilityText": "XboxNano Blue-Glow Icon",
-              "url": "https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/icon.png"
+              "url": "https://fazebuns.github.io/xboxneo16/icon.png"
             }
           ]
         },
@@ -41,12 +42,12 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.3.1"
+          "text": "1.3.2"
         },
         {
           "class": "DepictionTableTextView",
           "title": "Compatibility",
-          "text": "iOS 13.0 â€“ 17.x (Rootless & Rootful)"
+          "text": "iOS 13.0 - 17.x (Rootless & Rootful)"
         },
         {
           "class": "DepictionTableTextView",
@@ -88,35 +89,27 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
-          "title": "1.3.0 â€” Visual Controller Overlay & Full Sileo Depiction"
+          "title": "1.3.2 - Big Centered Logo, Gradient Battery Bar & Clean UTF-8"
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Added **blue-glow Xbox Nano logo** in the top-right Settings header directly above the connection status card.\n- Rebuilt the **Live Controller Tester** with real-time glowing button/stick overlays directly on top of the Xbox Nano controller image + LT/RT analog power sliders and live debug telemetry.\n- Upgraded Sileo native depiction with banner, previews, package info table, and support/donate links."
+          "markdown": "- Centered large Xbox Nano blue-glow logo at the top of Settings.\n- Added full-width Red-to-Orange-to-Green gradient battery progress bar.\n- Fixed UTF-8 text encoding and Sileo top banner hosting."
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "1.2.1 â€” Real White Xbox Nano Artwork"
+          "title": "1.3.1 - Calibrated Overlays & Live Battery Percentage"
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Updated icon and banner to the real white Xbox Nano controller with an electric-blue glow outline.\n- Published live APT repo (`Packages` & `Packages.gz`) for Cydia, Sileo, and Zebra."
+          "markdown": "- Added live battery percentage & charging status.\n- Pixel-calibrated A/B/X/Y, View/Menu, Xbox Home, and Left/Right Stick overlays."
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "1.1.0 â€” Built-in Live Tester & Working Shortcuts"
+          "title": "1.3.0 - Visual Controller Overlay & Sileo Depiction"
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Added 60fps Live Controller Tester inside Settings.\n- Fixed Bluetooth Settings shortcut via `LSApplicationWorkspace` and added PAC-safe pure C/CF preference loader."
-        },
-        {
-          "class": "DepictionSubheaderView",
-          "title": "1.0.0 â€” Initial Public Release"
-        },
-        {
-          "class": "DepictionMarkdownView",
-          "markdown": "- Added `BTLEServer` `IOHIDUserDeviceCreateWithOptions` hook + Rootless & Rootful builds."
+          "markdown": "- Rebuilt Live Controller Tester with glowing overlays on top of the real white Xbox Nano image + LT/RT analog power sliders."
         }
       ]
     }
