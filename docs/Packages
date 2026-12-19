@@ -1,6 +1,6 @@
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.3.3
+Version: 1.4.0
 Architecture: iphoneos-arm
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
 Maintainer: FaZeBuns
@@ -11,15 +11,15 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.3.3_iphoneos-arm.deb
-Size: 232880
-MD5sum: cd78197e6791514d027b844298042a32
-SHA1: 6bfea6cd8708865f82d6aed82f0fc828db14987f
-SHA256: 5792da44d3ade21d299c6cbff9f074787ef59cc90e484e7bab475fc6f06925c4
+Filename: ./debs/com.fazebuns.xboxneo16_1.4.0_iphoneos-arm.deb
+Size: 238006
+MD5sum: d272e4eda4c2d9a767848f3c65267150
+SHA1: b6f4dce6a4ed5951ac18208cc5c0e266ff3e01c6
+SHA256: a2a179237a3b72791984a7ea53492b0c72595d47befd246fe3d15cb9b400f30c
 
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.3.3
+Version: 1.4.0
 Architecture: iphoneos-arm64
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
 Maintainer: FaZeBuns
@@ -30,9 +30,9 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.3.3_iphoneos-arm64.deb
-Size: 232710
-MD5sum: 4f26a6b6024d3c0543f6be9b9f60d303
-SHA1: 06cead09446725898ca6b7a1692f016b7f72b64a
-SHA256: 5579d1204beb8a3ca0c83b60bbcbdfa5e1c623c604e2dced84c6b35f868dc198
+Filename: ./debs/com.fazebuns.xboxneo16_1.4.0_iphoneos-arm64.deb
+Size: 238082
+MD5sum: 3b3c16deda53d54abc605fc323941115
+SHA1: b1fae20f76645427259ddb6672105a2355014224
+SHA256: e28d76e3f9525704d95d81fe7e756bdd235ba9b6d0b33ba9e11f882c55972978
 
