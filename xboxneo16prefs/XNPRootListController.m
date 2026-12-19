@@ -9,28 +9,44 @@
 - (BOOL)openSensitiveURL:(NSURL *)url withOptions:(NSDictionary *)options;
 @end
 
-static UIColor *XNPXboxGreen(void) {
-    return [UIColor colorWithRed:0.09 green:0.72 blue:0.20 alpha:1.0];
+static UIColor *XNPNeoBlue(void) {
+    return [UIColor colorWithRed:0.0 green:0.66 blue:1.0 alpha:1.0];
 }
 
-// MARK: - Built-in Live Interactive Controller Tester ViewController
+static UIColor *XNPXboxGreen(void) {
+    return [UIColor colorWithRed:0.10 green:0.78 blue:0.28 alpha:1.0];
+}
+
+static NSBundle *XNPPrefsBundle(void) {
+    return [NSBundle bundleForClass:[XNPRootListController class]];
+}
+
+// MARK: - Built-in Live Interactive Controller Overlay Tester
 
 @interface XNPControllerTesterViewController : UIViewController
 @property (nonatomic, strong) CADisplayLink *displayLink;
 @property (nonatomic, strong) UILabel *headerStatusLabel;
 @property (nonatomic, strong) UIView *headerDot;
 
+@property (nonatomic, strong) UIImageView *controllerImageView;
+@property (nonatomic, assign) CGRect controllerRect;
+
+@property (nonatomic, strong) UIView *leftStickRing;
 @property (nonatomic, strong) UIView *leftStickDot;
+@property (nonatomic, strong) UIView *rightStickRing;
 @property (nonatomic, strong) UIView *rightStickDot;
-@property (nonatomic, strong) UILabel *leftStickCoords;
-@property (nonatomic, strong) UILabel *rightStickCoords;
+@property (nonatomic, assign) CGPoint leftStickHome;
+@property (nonatomic, assign) CGPoint rightStickHome;
 
 @property (nonatomic, strong) UIProgressView *ltBar;
 @property (nonatomic, strong) UIProgressView *rtBar;
 @property (nonatomic, strong) UILabel *ltLabel;
 @property (nonatomic, strong) UILabel *rtLabel;
 
-@property (nonatomic, strong) NSMutableDictionary<NSString *, UILabel *> *buttonPills;
+@property (nonatomic, strong) UILabel *debugCoordsLabel;
+@property (nonatomic, strong) UILabel *debugButtonsLabel;
+
+@property (nonatomic, strong) NSMutableDictionary<NSString *, UIView *> *overlayIndicators;
 @end
 
 @implementation XNPControllerTesterViewController
@@ -38,8 +54,8 @@ static UIColor *XNPXboxGreen(void) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Live Controller Tester";
-    self.view.backgroundColor = [UIColor colorWithRed:0.06 green:0.07 blue:0.09 alpha:1.0];
-    self.buttonPills = [NSMutableDictionary dictionary];
+    self.view.backgroundColor = [UIColor colorWithRed:0.05 green:0.07 blue:0.09 alpha:1.0];
+    self.overlayIndicators = [NSMutableDictionary dictionary];
 
     [self buildUI];
 
@@ -69,32 +85,44 @@ static UIColor *XNPXboxGreen(void) {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
-- (UILabel *)makePillWithTitle:(NSString *)title frame:(CGRect)frame {
-    UILabel *lbl = [[UILabel alloc] initWithFrame:frame];
-    lbl.text = title;
-    lbl.textAlignment = NSTextAlignmentCenter;
-    lbl.font = [UIFont systemFontOfSize:13 weight:UIFontWeightBold];
-    lbl.textColor = [UIColor colorWithWhite:0.75 alpha:1.0];
-    lbl.backgroundColor = [UIColor colorWithRed:0.13 green:0.15 blue:0.18 alpha:1.0];
-    lbl.layer.cornerRadius = 10.0;
-    lbl.layer.masksToBounds = YES;
-    lbl.layer.borderWidth = 1.0;
-    lbl.layer.borderColor = [UIColor colorWithWhite:0.25 alpha:1.0].CGColor;
-    return lbl;
+- (UIView *)addOverlayDotAtNormX:(CGFloat)nx normY:(CGFloat)ny size:(CGFloat)sz color:(UIColor *)color key:(NSString *)key inView:(UIView *)parent {
+    CGFloat cx = self.controllerRect.origin.x + self.controllerRect.size.width * nx;
+    CGFloat cy = self.controllerRect.origin.y + self.controllerRect.size.height * ny;
+    UIView *v = [[UIView alloc] initWithFrame:CGRectMake(cx - sz / 2.0, cy - sz / 2.0, sz, sz)];
+    v.layer.cornerRadius = sz / 2.0;
+    v.backgroundColor = [color colorWithAlphaComponent:0.85];
+    v.layer.borderWidth = 2.0;
+    v.layer.borderColor = [UIColor whiteColor].CGColor;
+    v.layer.shadowColor = color.CGColor;
+    v.layer.shadowRadius = 8.0;
+    v.layer.shadowOpacity = 0.95;
+    v.layer.shadowOffset = CGSizeZero;
+    v.alpha = 0.0;
+    [parent addSubview:v];
+    self.overlayIndicators[key] = v;
+    return v;
 }
 
-- (void)setPill:(NSString *)key active:(BOOL)active {
-    UILabel *lbl = self.buttonPills[key];
-    if (!lbl) return;
-    if (active) {
-        lbl.backgroundColor = XNPXboxGreen();
-        lbl.textColor = [UIColor whiteColor];
-        lbl.layer.borderColor = [UIColor whiteColor].CGColor;
-    } else {
-        lbl.backgroundColor = [UIColor colorWithRed:0.13 green:0.15 blue:0.18 alpha:1.0];
-        lbl.textColor = [UIColor colorWithWhite:0.75 alpha:1.0];
-        lbl.layer.borderColor = [UIColor colorWithWhite:0.25 alpha:1.0].CGColor;
-    }
+- (UIView *)addOverlayBarAtNormX:(CGFloat)nx normY:(CGFloat)ny width:(CGFloat)bw height:(CGFloat)bh color:(UIColor *)color key:(NSString *)key inView:(UIView *)parent {
+    CGFloat cx = self.controllerRect.origin.x + self.controllerRect.size.width * nx;
+    CGFloat cy = self.controllerRect.origin.y + self.controllerRect.size.height * ny;
+    UIView *v = [[UIView alloc] initWithFrame:CGRectMake(cx - bw / 2.0, cy - bh / 2.0, bw, bh)];
+    v.layer.cornerRadius = bh / 2.0;
+    v.backgroundColor = [color colorWithAlphaComponent:0.9];
+    v.layer.shadowColor = color.CGColor;
+    v.layer.shadowRadius = 7.0;
+    v.layer.shadowOpacity = 0.95;
+    v.layer.shadowOffset = CGSizeZero;
+    v.alpha = 0.0;
+    [parent addSubview:v];
+    self.overlayIndicators[key] = v;
+    return v;
+}
+
+- (void)setOverlay:(NSString *)key active:(BOOL)active {
+    UIView *v = self.overlayIndicators[key];
+    if (!v) return;
+    v.alpha = active ? 1.0 : 0.0;
 }
 
 - (void)buildUI {
@@ -104,138 +132,152 @@ static UIColor *XNPXboxGreen(void) {
 
     CGFloat w = self.view.bounds.size.width;
     CGFloat pad = 16.0;
-    CGFloat y = 16.0;
+    CGFloat y = 14.0;
 
-    // 1. Status bar card
-    UIView *statusCard = [[UIView alloc] initWithFrame:CGRectMake(pad, y, w - pad * 2, 52)];
-    statusCard.backgroundColor = [UIColor colorWithRed:0.11 green:0.13 blue:0.16 alpha:1.0];
+    // 1. Live Status Card
+    UIView *statusCard = [[UIView alloc] initWithFrame:CGRectMake(pad, y, w - pad * 2, 50)];
+    statusCard.backgroundColor = [UIColor colorWithRed:0.10 green:0.12 blue:0.15 alpha:1.0];
     statusCard.layer.cornerRadius = 14.0;
-    self.headerDot = [[UIView alloc] initWithFrame:CGRectMake(14, 19, 14, 14)];
+    statusCard.layer.borderWidth = 1.0;
+    statusCard.layer.borderColor = [UIColor colorWithWhite:0.20 alpha:1.0].CGColor;
+
+    self.headerDot = [[UIView alloc] initWithFrame:CGRectMake(14, 18, 14, 14)];
     self.headerDot.layer.cornerRadius = 7.0;
     self.headerDot.backgroundColor = [UIColor systemGrayColor];
     [statusCard addSubview:self.headerDot];
 
-    self.headerStatusLabel = [[UILabel alloc] initWithFrame:CGRectMake(38, 12, statusCard.bounds.size.width - 50, 28)];
+    self.headerStatusLabel = [[UILabel alloc] initWithFrame:CGRectMake(38, 11, statusCard.bounds.size.width - 50, 28)];
     self.headerStatusLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
     self.headerStatusLabel.textColor = [UIColor whiteColor];
-    self.headerStatusLabel.text = @"Waiting for controller…";
+    self.headerStatusLabel.text = @"Waiting for Xbox Nano…";
     [statusCard addSubview:self.headerStatusLabel];
     [scroll addSubview:statusCard];
-    y += 66;
+    y += 64;
 
-    // 2. Triggers (LT / RT)
+    // 2. Analog Trigger Power Sliders (LT / RT) right above the controller shoulders
     CGFloat halfW = (w - pad * 3) / 2.0;
     self.ltLabel = [[UILabel alloc] initWithFrame:CGRectMake(pad, y, halfW, 18)];
-    self.ltLabel.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightSemibold];
-    self.ltLabel.textColor = [UIColor lightGrayColor];
-    self.ltLabel.text = @"LT: 0%";
+    self.ltLabel.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightBold];
+    self.ltLabel.textColor = XNPNeoBlue();
+    self.ltLabel.text = @"LT POWER: 0%";
     [scroll addSubview:self.ltLabel];
 
     self.rtLabel = [[UILabel alloc] initWithFrame:CGRectMake(pad * 2 + halfW, y, halfW, 18)];
-    self.rtLabel.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightSemibold];
-    self.rtLabel.textColor = [UIColor lightGrayColor];
-    self.rtLabel.text = @"RT: 0%";
+    self.rtLabel.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightBold];
+    self.rtLabel.textColor = XNPNeoBlue();
+    self.rtLabel.textAlignment = NSTextAlignmentRight;
+    self.rtLabel.text = @"RT POWER: 0%";
     [scroll addSubview:self.rtLabel];
     y += 22;
 
     self.ltBar = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
     self.ltBar.frame = CGRectMake(pad, y, halfW, 8);
-    self.ltBar.progressTintColor = XNPXboxGreen();
-    self.ltBar.trackTintColor = [UIColor colorWithWhite:0.2 alpha:1.0];
-    self.ltBar.transform = CGAffineTransformMakeScale(1.0, 2.5);
+    self.ltBar.progressTintColor = XNPNeoBlue();
+    self.ltBar.trackTintColor = [UIColor colorWithWhite:0.18 alpha:1.0];
+    self.ltBar.transform = CGAffineTransformMakeScale(1.0, 3.0);
     [scroll addSubview:self.ltBar];
 
     self.rtBar = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
     self.rtBar.frame = CGRectMake(pad * 2 + halfW, y, halfW, 8);
-    self.rtBar.progressTintColor = XNPXboxGreen();
-    self.rtBar.trackTintColor = [UIColor colorWithWhite:0.2 alpha:1.0];
-    self.rtBar.transform = CGAffineTransformMakeScale(1.0, 2.5);
+    self.rtBar.progressTintColor = XNPNeoBlue();
+    self.rtBar.trackTintColor = [UIColor colorWithWhite:0.18 alpha:1.0];
+    self.rtBar.transform = CGAffineTransformMakeScale(1.0, 3.0);
     [scroll addSubview:self.rtBar];
-    y += 26;
+    y += 22;
 
-    // 3. Bumpers (LB / RB)
-    UILabel *lb = [self makePillWithTitle:@"LB" frame:CGRectMake(pad, y, halfW, 34)];
-    UILabel *rb = [self makePillWithTitle:@"RB" frame:CGRectMake(pad * 2 + halfW, y, halfW, 34)];
-    [scroll addSubview:lb]; [scroll addSubview:rb];
-    self.buttonPills[@"LB"] = lb; self.buttonPills[@"RB"] = rb;
-    y += 48;
+    // 3. Interactive Xbox Nano Controller Image Canvas (600x360 aspect ratio = 0.6)
+    CGFloat imgW = w - pad * 2;
+    CGFloat imgH = round(imgW * 0.60);
+    UIView *canvasCard = [[UIView alloc] initWithFrame:CGRectMake(pad, y, imgW, imgH + 16)];
+    canvasCard.backgroundColor = [UIColor colorWithRed:0.08 green:0.10 blue:0.13 alpha:1.0];
+    canvasCard.layer.cornerRadius = 18.0;
+    canvasCard.layer.borderWidth = 1.0;
+    canvasCard.layer.borderColor = [UIColor colorWithRed:0.0 green:0.66 blue:1.0 alpha:0.25].CGColor;
+    [scroll addSubview:canvasCard];
 
-    // 4. Dual Analog Stick Visualizers
-    CGFloat stickSize = MIN(132.0, halfW);
-    CGFloat leftPadX = pad + (halfW - stickSize) / 2.0;
-    CGFloat rightPadX = pad * 2 + halfW + (halfW - stickSize) / 2.0;
+    self.controllerRect = CGRectMake(0, 8, imgW, imgH);
+    self.controllerImageView = [[UIImageView alloc] initWithFrame:self.controllerRect];
+    self.controllerImageView.contentMode = UIViewContentModeScaleAspectFit;
+    UIImage *ctrlImg = [UIImage imageNamed:@"controller_overlay" inBundle:XNPPrefsBundle() compatibleWithTraitCollection:nil];
+    self.controllerImageView.image = ctrlImg;
+    [canvasCard addSubview:self.controllerImageView];
 
-    UIView *leftPad = [[UIView alloc] initWithFrame:CGRectMake(leftPadX, y, stickSize, stickSize)];
-    leftPad.backgroundColor = [UIColor colorWithRed:0.11 green:0.13 blue:0.16 alpha:1.0];
-    leftPad.layer.cornerRadius = stickSize / 2.0;
-    leftPad.layer.borderWidth = 1.5;
-    leftPad.layer.borderColor = [UIColor colorWithWhite:0.28 alpha:1.0].CGColor;
-    self.leftStickDot = [[UIView alloc] initWithFrame:CGRectMake(stickSize/2.0 - 12, stickSize/2.0 - 12, 24, 24)];
-    self.leftStickDot.layer.cornerRadius = 12.0;
-    self.leftStickDot.backgroundColor = XNPXboxGreen();
-    [leftPad addSubview:self.leftStickDot];
-    [scroll addSubview:leftPad];
+    // Overlay indicators positioned directly over the real white Xbox Nano controller buttons!
+    // Shoulders (LB / RB)
+    [self addOverlayBarAtNormX:0.26 normY:0.16 width:imgW*0.18 height:8 color:XNPNeoBlue() key:@"LB" inView:canvasCard];
+    [self addOverlayBarAtNormX:0.74 normY:0.16 width:imgW*0.18 height:8 color:XNPNeoBlue() key:@"RB" inView:canvasCard];
 
-    UIView *rightPad = [[UIView alloc] initWithFrame:CGRectMake(rightPadX, y, stickSize, stickSize)];
-    rightPad.backgroundColor = [UIColor colorWithRed:0.11 green:0.13 blue:0.16 alpha:1.0];
-    rightPad.layer.cornerRadius = stickSize / 2.0;
-    rightPad.layer.borderWidth = 1.5;
-    rightPad.layer.borderColor = [UIColor colorWithWhite:0.28 alpha:1.0].CGColor;
-    self.rightStickDot = [[UIView alloc] initWithFrame:CGRectMake(stickSize/2.0 - 12, stickSize/2.0 - 12, 24, 24)];
-    self.rightStickDot.layer.cornerRadius = 12.0;
-    self.rightStickDot.backgroundColor = XNPXboxGreen();
-    [rightPad addSubview:self.rightStickDot];
-    [scroll addSubview:rightPad];
-    y += stickSize + 6;
+    // Face Buttons (color-accurate Xbox A/B/X/Y!)
+    [self addOverlayDotAtNormX:0.73 normY:0.35 size:22 color:[UIColor systemYellowColor] key:@"Y" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.68 normY:0.43 size:22 color:[UIColor systemBlueColor]   key:@"X" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.79 normY:0.43 size:22 color:[UIColor systemRedColor]    key:@"B" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.73 normY:0.50 size:22 color:[UIColor systemGreenColor]  key:@"A" inView:canvasCard];
 
-    self.leftStickCoords = [[UILabel alloc] initWithFrame:CGRectMake(pad, y, halfW, 18)];
-    self.leftStickCoords.textAlignment = NSTextAlignmentCenter;
-    self.leftStickCoords.font = [UIFont monospacedDigitSystemFontOfSize:11 weight:UIFontWeightMedium];
-    self.leftStickCoords.textColor = [UIColor lightGrayColor];
-    self.leftStickCoords.text = @"L: 0.00, 0.00";
-    [scroll addSubview:self.leftStickCoords];
+    // D-Pad (4 directions over real D-pad)
+    [self addOverlayDotAtNormX:0.37 normY:0.51 size:16 color:XNPNeoBlue() key:@"UP"    inView:canvasCard];
+    [self addOverlayDotAtNormX:0.37 normY:0.65 size:16 color:XNPNeoBlue() key:@"DOWN"  inView:canvasCard];
+    [self addOverlayDotAtNormX:0.32 normY:0.58 size:16 color:XNPNeoBlue() key:@"LEFT"  inView:canvasCard];
+    [self addOverlayDotAtNormX:0.42 normY:0.58 size:16 color:XNPNeoBlue() key:@"RIGHT" inView:canvasCard];
 
-    self.rightStickCoords = [[UILabel alloc] initWithFrame:CGRectMake(pad * 2 + halfW, y, halfW, 18)];
-    self.rightStickCoords.textAlignment = NSTextAlignmentCenter;
-    self.rightStickCoords.font = [UIFont monospacedDigitSystemFontOfSize:11 weight:UIFontWeightMedium];
-    self.rightStickCoords.textColor = [UIColor lightGrayColor];
-    self.rightStickCoords.text = @"R: 0.00, 0.00";
-    [scroll addSubview:self.rightStickCoords];
-    y += 28;
+    // Center buttons (Xbox / View / Menu)
+    [self addOverlayDotAtNormX:0.50 normY:0.33 size:26 color:XNPXboxGreen() key:@"HOME" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.43 normY:0.43 size:16 color:XNPNeoBlue()   key:@"View" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.56 normY:0.43 size:16 color:XNPNeoBlue()   key:@"Menu" inView:canvasCard];
 
-    // 5. Face buttons (A B X Y)
-    CGFloat btnW = (w - pad * 2 - 24) / 4.0;
-    NSArray *face = @[@"A", @"B", @"X", @"Y"];
-    for (NSUInteger i = 0; i < face.count; i++) {
-        UILabel *p = [self makePillWithTitle:face[i] frame:CGRectMake(pad + i * (btnW + 8), y, btnW, 42)];
-        [scroll addSubview:p];
-        self.buttonPills[face[i]] = p;
-    }
-    y += 52;
+    // Moving Left Stick & Right Stick overlays right on top of the real sticks!
+    self.leftStickHome  = CGPointMake(self.controllerRect.origin.x + imgW * 0.25, self.controllerRect.origin.y + imgH * 0.43);
+    self.rightStickHome = CGPointMake(self.controllerRect.origin.x + imgW * 0.61, self.controllerRect.origin.y + imgH * 0.57);
 
-    // 6. D-Pad (Up Down Left Right)
-    NSArray *dpad = @[@"▲", @"▼", @"◀", @"▶"];
-    NSArray *dpadKeys = @[@"UP", @"DOWN", @"LEFT", @"RIGHT"];
-    for (NSUInteger i = 0; i < 4; i++) {
-        UILabel *p = [self makePillWithTitle:dpad[i] frame:CGRectMake(pad + i * (btnW + 8), y, btnW, 38)];
-        [scroll addSubview:p];
-        self.buttonPills[dpadKeys[i]] = p;
-    }
-    y += 48;
+    self.leftStickRing = [[UIView alloc] initWithFrame:CGRectMake(self.leftStickHome.x - 22, self.leftStickHome.y - 22, 44, 44)];
+    self.leftStickRing.layer.cornerRadius = 22.0;
+    self.leftStickRing.layer.borderWidth = 2.0;
+    self.leftStickRing.layer.borderColor = [XNPNeoBlue() colorWithAlphaComponent:0.75].CGColor;
+    [canvasCard addSubview:self.leftStickRing];
 
-    // 7. Stick clicks & System buttons (L3, R3, View, Menu, Xbox)
-    NSArray *sys1 = @[@"L3", @"R3", @"View", @"Menu"];
-    for (NSUInteger i = 0; i < 4; i++) {
-        UILabel *p = [self makePillWithTitle:sys1[i] frame:CGRectMake(pad + i * (btnW + 8), y, btnW, 36)];
-        [scroll addSubview:p];
-        self.buttonPills[sys1[i]] = p;
-    }
-    y += 46;
+    self.leftStickDot = [[UIView alloc] initWithFrame:CGRectMake(self.leftStickHome.x - 8, self.leftStickHome.y - 8, 16, 16)];
+    self.leftStickDot.layer.cornerRadius = 8.0;
+    self.leftStickDot.backgroundColor = XNPNeoBlue();
+    self.leftStickDot.layer.borderWidth = 1.5;
+    self.leftStickDot.layer.borderColor = [UIColor whiteColor].CGColor;
+    [canvasCard addSubview:self.leftStickDot];
 
-    UILabel *xboxBtn = [self makePillWithTitle:@"Xbox / Home" frame:CGRectMake(pad, y, w - pad * 2, 36)];
-    [scroll addSubview:xboxBtn];
-    self.buttonPills[@"HOME"] = xboxBtn;
-    y += 52;
+    self.rightStickRing = [[UIView alloc] initWithFrame:CGRectMake(self.rightStickHome.x - 22, self.rightStickHome.y - 22, 44, 44)];
+    self.rightStickRing.layer.cornerRadius = 22.0;
+    self.rightStickRing.layer.borderWidth = 2.0;
+    self.rightStickRing.layer.borderColor = [XNPNeoBlue() colorWithAlphaComponent:0.75].CGColor;
+    [canvasCard addSubview:self.rightStickRing];
+
+    self.rightStickDot = [[UIView alloc] initWithFrame:CGRectMake(self.rightStickHome.x - 8, self.rightStickHome.y - 8, 16, 16)];
+    self.rightStickDot.layer.cornerRadius = 8.0;
+    self.rightStickDot.backgroundColor = XNPNeoBlue();
+    self.rightStickDot.layer.borderWidth = 1.5;
+    self.rightStickDot.layer.borderColor = [UIColor whiteColor].CGColor;
+    [canvasCard addSubview:self.rightStickDot];
+
+    y += imgH + 30;
+
+    // 4. Live Debug Telemetry Readout Card
+    UIView *debugCard = [[UIView alloc] initWithFrame:CGRectMake(pad, y, w - pad * 2, 86)];
+    debugCard.backgroundColor = [UIColor colorWithRed:0.10 green:0.12 blue:0.15 alpha:1.0];
+    debugCard.layer.cornerRadius = 14.0;
+    debugCard.layer.borderWidth = 1.0;
+    debugCard.layer.borderColor = [UIColor colorWithWhite:0.20 alpha:1.0].CGColor;
+
+    self.debugCoordsLabel = [[UILabel alloc] initWithFrame:CGRectMake(14, 12, debugCard.bounds.size.width - 28, 22)];
+    self.debugCoordsLabel.font = [UIFont monospacedDigitSystemFontOfSize:13 weight:UIFontWeightSemibold];
+    self.debugCoordsLabel.textColor = [UIColor colorWithWhite:0.90 alpha:1.0];
+    self.debugCoordsLabel.text = @"L: (0.00, 0.00)   R: (0.00, 0.00)";
+    [debugCard addSubview:self.debugCoordsLabel];
+
+    self.debugButtonsLabel = [[UILabel alloc] initWithFrame:CGRectMake(14, 42, debugCard.bounds.size.width - 28, 34)];
+    self.debugButtonsLabel.font = [UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightRegular];
+    self.debugButtonsLabel.textColor = XNPNeoBlue();
+    self.debugButtonsLabel.numberOfLines = 2;
+    self.debugButtonsLabel.text = @"Pressed: None";
+    [debugCard addSubview:self.debugButtonsLabel];
+
+    [scroll addSubview:debugCard];
+    y += 104;
 
     scroll.contentSize = CGSizeMake(w, y);
 }
@@ -245,6 +287,7 @@ static UIColor *XNPXboxGreen(void) {
     if (controllers.count == 0) {
         self.headerDot.backgroundColor = [UIColor systemGrayColor];
         self.headerStatusLabel.text = @"No Controller Connected";
+        self.debugButtonsLabel.text = @"Pressed: None (pair Xbox Nano in Bluetooth)";
         return;
     }
 
@@ -255,48 +298,57 @@ static UIColor *XNPXboxGreen(void) {
     GCExtendedGamepad *gp = ctl.extendedGamepad;
     if (!gp) return;
 
-    // Sticks
+    // Live analog stick overlays directly on top of the controller image
     float lx = gp.leftThumbstick.xAxis.value;
     float ly = gp.leftThumbstick.yAxis.value;
     float rx = gp.rightThumbstick.xAxis.value;
     float ry = gp.rightThumbstick.yAxis.value;
 
-    CGFloat lRad = (self.leftStickDot.superview.bounds.size.width / 2.0) - 14.0;
-    CGFloat lCenter = self.leftStickDot.superview.bounds.size.width / 2.0;
-    self.leftStickDot.center = CGPointMake(lCenter + lx * lRad, lCenter - ly * lRad);
-    self.leftStickCoords.text = [NSString stringWithFormat:@"L: %.2f, %.2f", lx, ly];
+    CGFloat travel = 18.0;
+    self.leftStickDot.center  = CGPointMake(self.leftStickHome.x + lx * travel,  self.leftStickHome.y - ly * travel);
+    self.rightStickDot.center = CGPointMake(self.rightStickHome.x + rx * travel, self.rightStickHome.y - ry * travel);
 
-    CGFloat rRad = (self.rightStickDot.superview.bounds.size.width / 2.0) - 14.0;
-    CGFloat rCenter = self.rightStickDot.superview.bounds.size.width / 2.0;
-    self.rightStickDot.center = CGPointMake(rCenter + rx * rRad, rCenter - ry * rRad);
-    self.rightStickCoords.text = [NSString stringWithFormat:@"R: %.2f, %.2f", rx, ry];
+    // L3 / R3 click highlight on stick rings
+    self.leftStickRing.backgroundColor  = gp.leftThumbstickButton.isPressed  ? [XNPNeoBlue() colorWithAlphaComponent:0.45] : [UIColor clearColor];
+    self.rightStickRing.backgroundColor = gp.rightThumbstickButton.isPressed ? [XNPNeoBlue() colorWithAlphaComponent:0.45] : [UIColor clearColor];
 
-    // Triggers
+    // Analog Trigger Power Sliders
     float lt = gp.leftTrigger.value;
     float rt = gp.rightTrigger.value;
     self.ltBar.progress = lt;
     self.rtBar.progress = rt;
-    self.ltLabel.text = [NSString stringWithFormat:@"LT: %d%%", (int)(lt * 100)];
-    self.rtLabel.text = [NSString stringWithFormat:@"RT: %d%%", (int)(rt * 100)];
+    self.ltLabel.text = [NSString stringWithFormat:@"LT POWER: %d%%", (int)(lt * 100)];
+    self.rtLabel.text = [NSString stringWithFormat:@"RT POWER: %d%%", (int)(rt * 100)];
 
-    // Buttons
-    [self setPill:@"A" active:gp.buttonA.isPressed];
-    [self setPill:@"B" active:gp.buttonB.isPressed];
-    [self setPill:@"X" active:gp.buttonX.isPressed];
-    [self setPill:@"Y" active:gp.buttonY.isPressed];
-    [self setPill:@"LB" active:gp.leftShoulder.isPressed];
-    [self setPill:@"RB" active:gp.rightShoulder.isPressed];
-    [self setPill:@"UP" active:gp.dpad.up.isPressed];
-    [self setPill:@"DOWN" active:gp.dpad.down.isPressed];
-    [self setPill:@"LEFT" active:gp.dpad.left.isPressed];
-    [self setPill:@"RIGHT" active:gp.dpad.right.isPressed];
-    [self setPill:@"L3" active:gp.leftThumbstickButton.isPressed];
-    [self setPill:@"R3" active:gp.rightThumbstickButton.isPressed];
-    [self setPill:@"View" active:gp.buttonOptions.isPressed];
-    [self setPill:@"Menu" active:gp.buttonMenu.isPressed];
+    // Live button overlays
+    NSMutableArray<NSString *> *activeNames = [NSMutableArray array];
+    void (^checkBtn)(NSString *, BOOL) = ^(NSString *key, BOOL pressed) {
+        [self setOverlay:key active:pressed];
+        if (pressed) [activeNames addObject:key];
+    };
+
+    checkBtn(@"A", gp.buttonA.isPressed);
+    checkBtn(@"B", gp.buttonB.isPressed);
+    checkBtn(@"X", gp.buttonX.isPressed);
+    checkBtn(@"Y", gp.buttonY.isPressed);
+    checkBtn(@"LB", gp.leftShoulder.isPressed);
+    checkBtn(@"RB", gp.rightShoulder.isPressed);
+    checkBtn(@"UP", gp.dpad.up.isPressed);
+    checkBtn(@"DOWN", gp.dpad.down.isPressed);
+    checkBtn(@"LEFT", gp.dpad.left.isPressed);
+    checkBtn(@"RIGHT", gp.dpad.right.isPressed);
+    checkBtn(@"View", gp.buttonOptions.isPressed);
+    checkBtn(@"Menu", gp.buttonMenu.isPressed);
+    if (gp.leftThumbstickButton.isPressed)  [activeNames addObject:@"L3"];
+    if (gp.rightThumbstickButton.isPressed) [activeNames addObject:@"R3"];
     if (@available(iOS 14.0, *)) {
-        [self setPill:@"HOME" active:gp.buttonHome.isPressed];
+        checkBtn(@"HOME", gp.buttonHome.isPressed);
     }
+
+    self.debugCoordsLabel.text = [NSString stringWithFormat:@"L: (%.2f, %.2f)   R: (%.2f, %.2f)", lx, ly, rx, ry];
+    self.debugButtonsLabel.text = activeNames.count > 0
+        ? [NSString stringWithFormat:@"Pressed: %@", [activeNames componentsJoinedByString:@", "]]
+        : @"Pressed: None";
 }
 
 @end
@@ -322,7 +374,7 @@ static UIColor *XNPXboxGreen(void) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"XboxNeo16";
-    self.view.tintColor = XNPXboxGreen();
+    self.view.tintColor = XNPNeoBlue();
 
     [self setupStatusHeader];
 
@@ -349,28 +401,58 @@ static UIColor *XNPXboxGreen(void) {
 }
 
 - (void)setupStatusHeader {
-    UIView *container = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 116)];
+    CGFloat w = self.view.bounds.size.width;
+    UIView *container = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 174)];
     container.backgroundColor = [UIColor clearColor];
 
-    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(16, 12, self.view.bounds.size.width - 32, 92)];
+    // Top row: XboxNeo16 title on the left + crisp blue-glow Xbox Nano logo on the TOP RIGHT right above status card!
+    UILabel *brandTitle = [[UILabel alloc] initWithFrame:CGRectMake(20, 14, w - 104, 28)];
+    brandTitle.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    brandTitle.font = [UIFont systemFontOfSize:24 weight:UIFontWeightBold];
+    brandTitle.text = @"XboxNeo16";
+    [container addSubview:brandTitle];
+
+    UILabel *brandSub = [[UILabel alloc] initWithFrame:CGRectMake(20, 42, w - 104, 18)];
+    brandSub.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    brandSub.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
+    brandSub.textColor = [UIColor secondaryLabelColor];
+    brandSub.text = @"Xbox Nano (Neo) Compatibility Layer";
+    [container addSubview:brandSub];
+
+    UIImageView *logoView = [[UIImageView alloc] initWithFrame:CGRectMake(w - 72, 10, 56, 56)];
+    logoView.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
+    logoView.contentMode = UIViewContentModeScaleAspectFill;
+    logoView.layer.cornerRadius = 13.0;
+    logoView.layer.masksToBounds = YES;
+    logoView.layer.borderWidth = 1.0;
+    logoView.layer.borderColor = [XNPNeoBlue() colorWithAlphaComponent:0.55].CGColor;
+    UIImage *logoImg = [UIImage imageNamed:@"logo_header" inBundle:XNPPrefsBundle() compatibleWithTraitCollection:nil];
+    if (!logoImg) {
+        logoImg = [UIImage imageNamed:@"icon" inBundle:XNPPrefsBundle() compatibleWithTraitCollection:nil];
+    }
+    logoView.image = logoImg;
+    [container addSubview:logoView];
+
+    // Status card directly underneath the top-right logo
+    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(16, 76, w - 32, 86)];
     card.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     card.backgroundColor = [UIColor secondarySystemGroupedBackgroundColor];
     card.layer.cornerRadius = 16.0;
     card.layer.masksToBounds = YES;
     self.statusCard = card;
 
-    self.statusDot = [[UIView alloc] initWithFrame:CGRectMake(18, 38, 16, 16)];
+    self.statusDot = [[UIView alloc] initWithFrame:CGRectMake(18, 35, 16, 16)];
     self.statusDot.layer.cornerRadius = 8.0;
     self.statusDot.backgroundColor = [UIColor systemGrayColor];
     [card addSubview:self.statusDot];
 
-    self.statusTitleLabel = [[UILabel alloc] initWithFrame:CGRectMake(46, 18, card.bounds.size.width - 62, 24)];
+    self.statusTitleLabel = [[UILabel alloc] initWithFrame:CGRectMake(46, 16, card.bounds.size.width - 62, 24)];
     self.statusTitleLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     self.statusTitleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
     self.statusTitleLabel.text = @"Checking controller…";
     [card addSubview:self.statusTitleLabel];
 
-    self.statusDetailLabel = [[UILabel alloc] initWithFrame:CGRectMake(46, 44, card.bounds.size.width - 62, 36)];
+    self.statusDetailLabel = [[UILabel alloc] initWithFrame:CGRectMake(46, 42, card.bounds.size.width - 62, 34)];
     self.statusDetailLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     self.statusDetailLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular];
     self.statusDetailLabel.textColor = [UIColor secondaryLabelColor];
