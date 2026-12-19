@@ -1,0 +1,36 @@
+Package: com.fazebuns.xboxneo16
+Name: XboxNeo16
+Version: 1.2.0
+Architecture: iphoneos-arm
+Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13â€“17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
+Maintainer: FaZeBuns
+Author: FaZeBuns
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
+Icon: https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/icon.png
+Depiction: https://fazebuns.github.io/XboxNeo16/
+SileoDepiction: https://fazebuns.github.io/XboxNeo16/depiction.json
+Filename: debs/com.fazebuns.xboxneo16_1.2.0_iphoneos-arm.deb
+Size: 36180
+MD5sum: 3553459015ec2ba75f6175b54ecdc663
+SHA1: 9a8fba4fa6436404593ff9d719983023e37c4827
+SHA256: a99c5edbeb35a2c93534a38ecb4374bc079d3691f82373791236de74bc632b03
+
+Package: com.fazebuns.xboxneo16
+Name: XboxNeo16
+Version: 1.2.0
+Architecture: iphoneos-arm64
+Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13â€“17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
+Maintainer: FaZeBuns
+Author: FaZeBuns
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
+Icon: https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/icon.png
+Depiction: https://fazebuns.github.io/XboxNeo16/
+SileoDepiction: https://fazebuns.github.io/XboxNeo16/depiction.json
+Filename: debs/com.fazebuns.xboxneo16_1.2.0_iphoneos-arm64.deb
+Size: 36272
+MD5sum: 050e0c24b7d84dd62d347c5688f876ac
+SHA1: 713101cccf7293865b537b4cff3901a9356ae258
+SHA256: 38a8a03953bb8a09550399b64bebba117009bd6e6a42b802abb76f0349a33a60
+
