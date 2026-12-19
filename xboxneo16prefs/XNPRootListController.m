@@ -26,6 +26,7 @@ static NSBundle *XNPPrefsBundle(void) {
 @interface XNPControllerTesterViewController : UIViewController
 @property (nonatomic, strong) CADisplayLink *displayLink;
 @property (nonatomic, strong) UILabel *headerStatusLabel;
+@property (nonatomic, strong) UILabel *headerBatteryLabel;
 @property (nonatomic, strong) UIView *headerDot;
 
 @property (nonatomic, strong) UIImageView *controllerImageView;
@@ -146,11 +147,18 @@ static NSBundle *XNPPrefsBundle(void) {
     self.headerDot.backgroundColor = [UIColor systemGrayColor];
     [statusCard addSubview:self.headerDot];
 
-    self.headerStatusLabel = [[UILabel alloc] initWithFrame:CGRectMake(38, 11, statusCard.bounds.size.width - 50, 28)];
+    self.headerStatusLabel = [[UILabel alloc] initWithFrame:CGRectMake(38, 11, statusCard.bounds.size.width - 140, 28)];
     self.headerStatusLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
     self.headerStatusLabel.textColor = [UIColor whiteColor];
     self.headerStatusLabel.text = @"Waiting for Xbox Nano…";
     [statusCard addSubview:self.headerStatusLabel];
+
+    self.headerBatteryLabel = [[UILabel alloc] initWithFrame:CGRectMake(statusCard.bounds.size.width - 104, 11, 92, 28)];
+    self.headerBatteryLabel.font = [UIFont monospacedDigitSystemFontOfSize:13 weight:UIFontWeightBold];
+    self.headerBatteryLabel.textAlignment = NSTextAlignmentRight;
+    self.headerBatteryLabel.textColor = [UIColor lightGrayColor];
+    self.headerBatteryLabel.text = @"";
+    [statusCard addSubview:self.headerBatteryLabel];
     [scroll addSubview:statusCard];
     y += 64;
 
@@ -207,26 +215,26 @@ static NSBundle *XNPPrefsBundle(void) {
     [self addOverlayBarAtNormX:0.26 normY:0.16 width:imgW*0.18 height:8 color:XNPNeoBlue() key:@"LB" inView:canvasCard];
     [self addOverlayBarAtNormX:0.74 normY:0.16 width:imgW*0.18 height:8 color:XNPNeoBlue() key:@"RB" inView:canvasCard];
 
-    // Face Buttons (color-accurate Xbox A/B/X/Y!)
-    [self addOverlayDotAtNormX:0.73 normY:0.35 size:22 color:[UIColor systemYellowColor] key:@"Y" inView:canvasCard];
-    [self addOverlayDotAtNormX:0.68 normY:0.43 size:22 color:[UIColor systemBlueColor]   key:@"X" inView:canvasCard];
-    [self addOverlayDotAtNormX:0.79 normY:0.43 size:22 color:[UIColor systemRedColor]    key:@"B" inView:canvasCard];
-    [self addOverlayDotAtNormX:0.73 normY:0.50 size:22 color:[UIColor systemGreenColor]  key:@"A" inView:canvasCard];
+    // Face Buttons (calibrated directly to real white Xbox Nano Y/X/B/A caps)
+    [self addOverlayDotAtNormX:0.760 normY:0.295 size:22 color:[UIColor systemYellowColor] key:@"Y" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.700 normY:0.375 size:22 color:[UIColor systemBlueColor]   key:@"X" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.815 normY:0.375 size:22 color:[UIColor systemRedColor]    key:@"B" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.760 normY:0.460 size:22 color:[UIColor systemGreenColor]  key:@"A" inView:canvasCard];
 
     // D-Pad (4 directions over real D-pad)
-    [self addOverlayDotAtNormX:0.37 normY:0.51 size:16 color:XNPNeoBlue() key:@"UP"    inView:canvasCard];
-    [self addOverlayDotAtNormX:0.37 normY:0.65 size:16 color:XNPNeoBlue() key:@"DOWN"  inView:canvasCard];
-    [self addOverlayDotAtNormX:0.32 normY:0.58 size:16 color:XNPNeoBlue() key:@"LEFT"  inView:canvasCard];
-    [self addOverlayDotAtNormX:0.42 normY:0.58 size:16 color:XNPNeoBlue() key:@"RIGHT" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.370 normY:0.510 size:16 color:XNPNeoBlue() key:@"UP"    inView:canvasCard];
+    [self addOverlayDotAtNormX:0.370 normY:0.650 size:16 color:XNPNeoBlue() key:@"DOWN"  inView:canvasCard];
+    [self addOverlayDotAtNormX:0.320 normY:0.580 size:16 color:XNPNeoBlue() key:@"LEFT"  inView:canvasCard];
+    [self addOverlayDotAtNormX:0.420 normY:0.580 size:16 color:XNPNeoBlue() key:@"RIGHT" inView:canvasCard];
 
-    // Center buttons (Xbox / View / Menu)
-    [self addOverlayDotAtNormX:0.50 normY:0.33 size:26 color:XNPXboxGreen() key:@"HOME" inView:canvasCard];
-    [self addOverlayDotAtNormX:0.43 normY:0.43 size:16 color:XNPNeoBlue()   key:@"View" inView:canvasCard];
-    [self addOverlayDotAtNormX:0.56 normY:0.43 size:16 color:XNPNeoBlue()   key:@"Menu" inView:canvasCard];
+    // Center buttons (calibrated directly to real Xbox / View / Menu)
+    [self addOverlayDotAtNormX:0.495 normY:0.305 size:26 color:XNPXboxGreen() key:@"HOME" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.415 normY:0.390 size:16 color:XNPNeoBlue()   key:@"View" inView:canvasCard];
+    [self addOverlayDotAtNormX:0.565 normY:0.390 size:16 color:XNPNeoBlue()   key:@"Menu" inView:canvasCard];
 
-    // Moving Left Stick & Right Stick overlays right on top of the real sticks!
-    self.leftStickHome  = CGPointMake(self.controllerRect.origin.x + imgW * 0.25, self.controllerRect.origin.y + imgH * 0.43);
-    self.rightStickHome = CGPointMake(self.controllerRect.origin.x + imgW * 0.61, self.controllerRect.origin.y + imgH * 0.57);
+    // Moving Left Stick & Right Stick overlays calibrated directly over real sticks
+    self.leftStickHome  = CGPointMake(self.controllerRect.origin.x + imgW * 0.240, self.controllerRect.origin.y + imgH * 0.390);
+    self.rightStickHome = CGPointMake(self.controllerRect.origin.x + imgW * 0.615, self.controllerRect.origin.y + imgH * 0.585);
 
     self.leftStickRing = [[UIView alloc] initWithFrame:CGRectMake(self.leftStickHome.x - 22, self.leftStickHome.y - 22, 44, 44)];
     self.leftStickRing.layer.cornerRadius = 22.0;
@@ -282,11 +290,35 @@ static NSBundle *XNPPrefsBundle(void) {
     scroll.contentSize = CGSizeMake(w, y);
 }
 
+static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
+    if (@available(iOS 14.0, *)) {
+        GCDeviceBattery *bat = ctl.battery;
+        if (bat && bat.batteryState != GCDeviceBatteryStateUnknown && bat.batteryLevel >= 0.0f) {
+            int pct = (int)roundf(bat.batteryLevel * 100.0f);
+            if (outColor) {
+                if (bat.batteryState == GCDeviceBatteryStateCharging) *outColor = XNPNeoBlue();
+                else if (pct <= 20) *outColor = [UIColor systemRedColor];
+                else if (pct <= 50) *outColor = [UIColor systemOrangeColor];
+                else *outColor = XNPXboxGreen();
+            }
+            if (bat.batteryState == GCDeviceBatteryStateCharging) {
+                return [NSString stringWithFormat:@"⚡ %d%%", pct];
+            } else if (bat.batteryState == GCDeviceBatteryStateFull) {
+                return [NSString stringWithFormat:@"🔋 %d%%", pct];
+            }
+            return [NSString stringWithFormat:@"🔋 %d%%", pct];
+        }
+    }
+    if (outColor) *outColor = [UIColor lightGrayColor];
+    return @"";
+}
+
 - (void)pollController {
     NSArray<GCController *> *controllers = [GCController controllers];
     if (controllers.count == 0) {
         self.headerDot.backgroundColor = [UIColor systemGrayColor];
         self.headerStatusLabel.text = @"No Controller Connected";
+        self.headerBatteryLabel.text = @"";
         self.debugButtonsLabel.text = @"Pressed: None (pair Xbox Nano in Bluetooth)";
         return;
     }
@@ -294,6 +326,9 @@ static NSBundle *XNPPrefsBundle(void) {
     GCController *ctl = controllers.firstObject;
     self.headerDot.backgroundColor = XNPXboxGreen();
     self.headerStatusLabel.text = ctl.vendorName ?: @"Xbox Wireless Controller";
+    UIColor *batColor = nil;
+    self.headerBatteryLabel.text = XNPFormatBattery(ctl, &batColor);
+    if (batColor) self.headerBatteryLabel.textColor = batColor;
 
     GCExtendedGamepad *gp = ctl.extendedGamepad;
     if (!gp) return;
@@ -476,7 +511,12 @@ static NSBundle *XNPPrefsBundle(void) {
             NSString *name = ctl.vendorName ?: @"Xbox Wireless Controller";
             self.statusDot.backgroundColor = XNPXboxGreen();
             self.statusTitleLabel.text = [NSString stringWithFormat:@"Connected: %@", name];
-            self.statusDetailLabel.text = [NSString stringWithFormat:@"Active & ready (%@)", nowStr];
+            NSString *batStr = XNPFormatBattery(ctl, NULL);
+            if (batStr.length > 0) {
+                self.statusDetailLabel.text = [NSString stringWithFormat:@"Battery: %@  •  Checked %@", batStr, nowStr];
+            } else {
+                self.statusDetailLabel.text = [NSString stringWithFormat:@"Active & ready (%@)", nowStr];
+            }
         } else {
             self.statusDot.backgroundColor = [UIColor systemGray3Color];
             self.statusTitleLabel.text = @"No Controller Connected";
