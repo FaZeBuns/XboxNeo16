@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>System-Wide Button Remapper</string>
+			<key>footerText</key>
+			<string>Remaps buttons directly at the BTLEServer HID layer so changes apply live across every game, emulator, and the Live Tester.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.fazebuns.xboxneo16</string>
+			<key>key</key>
+			<string>remapEnabled</string>
+			<key>label</key>
+			<string>Enable Custom Remapping</string>
+			<key>PostNotification</key>
+			<string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Quick Presets</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Nintendo Layout (Swap A↔B &amp; X↔Y)</string>
+			<key>action</key>
+			<string>applyNintendoPreset</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Reset All Buttons to Default</string>
+			<key>action</key>
+			<string>resetRemaps</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Per-Button Mapping</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>0</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapA</string><key>label</key><string>A Button →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>1</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapB</string><key>label</key><string>B Button →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>3</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapX</string><key>label</key><string>X Button →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>4</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapY</string><key>label</key><string>Y Button →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>6</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapLB</string><key>label</key><string>LB Bumper →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>7</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapRB</string><key>label</key><string>RB Bumper →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>13</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapL3</string><key>label</key><string>L3 Stick Click →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string><key>detail</key><string>PSListItemsController</string>
+			<key>default</key><integer>14</integer><key>defaults</key><string>com.fazebuns.xboxneo16</string>
+			<key>key</key><string>remapR3</string><key>label</key><string>R3 Stick Click →</string>
+			<key>PostNotification</key><string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+			<key>validValues</key><array><integer>0</integer><integer>1</integer><integer>3</integer><integer>4</integer><integer>6</integer><integer>7</integer><integer>13</integer><integer>14</integer></array>
+			<key>validTitles</key><array><string>A</string><string>B</string><string>X</string><string>Y</string><string>LB</string><string>RB</string><string>L3</string><string>R3</string></array>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>Button Remapper</string>
+</dict>
+</plist>

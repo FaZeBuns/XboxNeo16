@@ -8,17 +8,25 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Live Controller Tester</string>
+			<string>Live Tools</string>
 			<key>footerText</key>
-			<string>Test all buttons, analog sticks, triggers, and D-pad live right inside Settings.</string>
+			<string>Test buttons, sticks, triggers &amp; rumble live on the Xbox Nano overlay, or remap buttons system-wide.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSButtonCell</string>
 			<key>label</key>
-			<string>Open Live Controller Tester</string>
+			<string>Open Live Controller &amp; Rumble Tester</string>
 			<key>action</key>
 			<string>openLiveTester</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>detail</key>
+			<string>XNPRemapperListController</string>
+			<key>label</key>
+			<string>Button Remapper</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -26,7 +34,7 @@
 			<key>label</key>
 			<string>Compatibility Layer</string>
 			<key>footerText</key>
-			<string>Aliases Xbox Nano ("Neo") BLE (0x0B4F) and USB-C (0x0B4E) Product IDs to a native iOS Xbox controller profile. Reconnect your controller after changing settings.</string>
+			<string>Aliases Xbox Nano ("Neo") BLE (0x0B4F) and USB-C (0x0B4E) Product IDs to a native iOS Xbox controller profile. Reconnect your controller after changing profile settings.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -58,6 +66,20 @@
 		</dict>
 		<dict>
 			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.fazebuns.xboxneo16</string>
+			<key>key</key>
+			<string>lowBatteryAlert</string>
+			<key>label</key>
+			<string>Low-Battery Alert Banner (≤ 15%)</string>
+			<key>PostNotification</key>
+			<string>com.fazebuns.xboxneo16/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
 			<string>PSLinkListCell</string>
 			<key>detail</key>
 			<string>PSListItemsController</string>
@@ -77,9 +99,9 @@
 			</array>
 			<key>validTitles</key>
 			<array>
-				<string>Xbox Series X|S BLE (0x0B13 — iOS 14.5+)</string>
-				<string>Xbox One S BLE (0x0B20 — iOS 14+)</string>
-				<string>Xbox One S Legacy (0x02FD — iOS 13+)</string>
+				<string>Xbox Series X|S BLE (0x0B13 - iOS 14.5+)</string>
+				<string>Xbox One S BLE (0x0B20 - iOS 14+)</string>
+				<string>Xbox One S Legacy (0x02FD - iOS 13+)</string>
 			</array>
 			<key>PostNotification</key>
 			<string>com.fazebuns.xboxneo16/ReloadPrefs</string>
@@ -112,7 +134,7 @@
 			<key>label</key>
 			<string>Open Source</string>
 			<key>footerText</key>
-			<string>XboxNeo16 v1.3.3 — Free &amp; Open Source under the MIT License.</string>
+			<string>XboxNeo16 v1.4.0 - Free &amp; Open Source under the MIT License.</string>
 		</dict>
 		<dict>
 			<key>cell</key>

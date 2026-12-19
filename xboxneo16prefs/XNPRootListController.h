@@ -7,3 +7,8 @@
 - (void)refreshStatus;
 - (void)openGitHub;
 @end
+
+@interface XNPRemapperListController : PSListController
+- (void)applyNintendoPreset;
+- (void)resetRemaps;
+@end
