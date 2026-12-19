@@ -1,6 +1,6 @@
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.4.0
+Version: 1.4.1
 Architecture: iphoneos-arm
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
 Maintainer: FaZeBuns
@@ -11,15 +11,15 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.4.0_iphoneos-arm.deb
-Size: 238006
-MD5sum: d272e4eda4c2d9a767848f3c65267150
-SHA1: b6f4dce6a4ed5951ac18208cc5c0e266ff3e01c6
-SHA256: a2a179237a3b72791984a7ea53492b0c72595d47befd246fe3d15cb9b400f30c
+Filename: ./debs/com.fazebuns.xboxneo16_1.4.1_iphoneos-arm.deb
+Size: 235846
+MD5sum: 985108f919527416b4c1ed2336d86842
+SHA1: 37acc3ac9af970e82e4f70265438a8d4b32f6fcc
+SHA256: 7f85981bfbcee14a8250681b95bad499006a7dcb4cce25aee095219da9205e4c
 
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.4.0
+Version: 1.4.1
 Architecture: iphoneos-arm64
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
 Maintainer: FaZeBuns
@@ -30,9 +30,9 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.4.0_iphoneos-arm64.deb
-Size: 238082
-MD5sum: 3b3c16deda53d54abc605fc323941115
-SHA1: b1fae20f76645427259ddb6672105a2355014224
-SHA256: e28d76e3f9525704d95d81fe7e756bdd235ba9b6d0b33ba9e11f882c55972978
+Filename: ./debs/com.fazebuns.xboxneo16_1.4.1_iphoneos-arm64.deb
+Size: 235956
+MD5sum: 9bd9b9287a50bb6d079c8457e9e4e1fa
+SHA1: 15f8fa2995d56765eeec4c3263e6cc51fae6d054
+SHA256: ed2a7806d18ca209c5e9da4b6e4cfe4962161dcc03b0986ba09e23f649540003
 
