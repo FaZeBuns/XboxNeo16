@@ -7,8 +7,8 @@ Architectures: iphoneos-arm iphoneos-arm64
 Components: main
 Description: Free & open-source Xbox Nano ("Neo") controller compatibility tweak for jailbroken iOS (Rootless & Rootful).
 MD5Sum:
- e3c74b69eba01693e6a0867c145ce8d0 1626 Packages
- 4919364b553631f2d158245f03da0bbb 667 Packages.gz
+ 31d97e88e7b5697f61afb5ad75ab0242 1662 Packages
+ 2209d650b377d2f518c2b846287e051c 621 Packages.gz
 SHA256:
- ae3b9e09296e2cc40a768db73561be4523b3cd8e4f1f7ff078df44e8c9457538 1626 Packages
- 5f3e24585c37c979f161d363e94c8fbdb47cd54be208914dc03517b0b3f2e343 667 Packages.gz
+ 36de1fbefdb1ea8db3a2286bd94d09d644a03c9737355fb29b89915c66b32861 1662 Packages
+ 02996f23d03e1e59447e8db4e3f788d8053b4c32632163c27e9687ea1358f132 621 Packages.gz
