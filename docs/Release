@@ -5,10 +5,10 @@ Version: 1.0
 Codename: ios
 Architectures: iphoneos-arm iphoneos-arm64
 Components: main
-Description: Free & open-source Xbox Nano ("Neo") controller compatibility tweak for jailbroken iOS (Rootless & Rootful).
+Description: Official Cydia / Sileo / Zebra APT repository for XboxNeo16 (MIT Open Source)
 MD5Sum:
- 3ea855960024095d578d1f95d2ea8d2d 1662 Packages
- f006b183b0983fd1f88f3b927db445e7 619 Packages.gz
+ 18759da36af7d01daff68c80e11564ab 1749 Packages
+ 5aebc54652f60b2641f46213d1f27a0c 641 Packages.gz
 SHA256:
- 24f13198ac7443c03794135a328b70d73ab23006e8ea719263e2a678307c1c57 1662 Packages
- cb111f36e4320e3b1d8445fb96f5a294d87587e59f96a49d736bbb7053533258 619 Packages.gz
+ 3ee907adefbd675ddb7d864ed34ae2f5a59c1cd538cdbe206c2f5dc46163102e 1749 Packages
+ e2da657b1cb63377438d8fb916bb55a92500ef470e579260ee07458576ccc900 641 Packages.gz

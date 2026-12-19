@@ -1,8 +1,8 @@
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.4.1
-Architecture: iphoneos-arm
-Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
+Version: 1.5.0
+Architecture: iphoneos-arm64
+Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester, button remapper, custom controller rename, and gradient battery bar.
 Maintainer: FaZeBuns
 Author: FaZeBuns
 Section: Tweaks
@@ -11,17 +11,17 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.4.1_iphoneos-arm.deb
-Size: 235846
-MD5sum: 985108f919527416b4c1ed2336d86842
-SHA1: 37acc3ac9af970e82e4f70265438a8d4b32f6fcc
-SHA256: 7f85981bfbcee14a8250681b95bad499006a7dcb4cce25aee095219da9205e4c
+Filename: ./debs/com.fazebuns.xboxneo16_1.5.0_iphoneos-arm64.deb
+Size: 238088
+MD5sum: b5a969b1b6efef613ccc59bf7e70d9db
+SHA1: ad7a7db1ffbfcaf2252f45b0d9f58aec7be290eb
+SHA256: 2f6be6638aa46daf86bed8af145779d6ea12cb9b0d441cfa1be365440b7fdd6c
 
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.4.1
-Architecture: iphoneos-arm64
-Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
+Version: 1.5.0
+Architecture: iphoneos-arm
+Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester, button remapper, custom controller rename, and gradient battery bar.
 Maintainer: FaZeBuns
 Author: FaZeBuns
 Section: Tweaks
@@ -30,9 +30,8 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.4.1_iphoneos-arm64.deb
-Size: 235956
-MD5sum: 9bd9b9287a50bb6d079c8457e9e4e1fa
-SHA1: 15f8fa2995d56765eeec4c3263e6cc51fae6d054
-SHA256: ed2a7806d18ca209c5e9da4b6e4cfe4962161dcc03b0986ba09e23f649540003
-
+Filename: ./debs/com.fazebuns.xboxneo16_1.5.0_iphoneos-arm.deb
+Size: 237994
+MD5sum: 9fafeb79fb8a47a1b829940f061539fd
+SHA1: ecbce4802dc8a3f5025e8d93b0b963dff64753bc
+SHA256: 3bd3ebb5fde7b15291c4f0bc71e46b812c205b26129574eeddb3e29e85769309
