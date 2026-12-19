@@ -1,6 +1,6 @@
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.3.0
+Version: 1.3.1
 Architecture: iphoneos-arm
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13Ã¢â‚¬â€œ17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
 Maintainer: FaZeBuns
@@ -10,15 +10,15 @@ Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
 Icon: https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/icon.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm.deb
-Size: 227966
-MD5sum: bb0af7ceeaab065b4d2bb7bfab7ab2e4
-SHA1: 893b58baaf7f6a27510f5e33ed089d3cac1afc6e
-SHA256: 5524584e6a2d386813fdd2848d2a31311fd4c7afb1b197f28a1d18d3e8e2fc2c
+Filename: ./debs/com.fazebuns.xboxneo16_1.3.1_iphoneos-arm.deb
+Size: 228486
+MD5sum: fcefdc5bfa99754d99bb1dd3722ecb00
+SHA1: cb56a6772e1302db0c200493b43c75d28e686a59
+SHA256: 82bdbf51e4a4245b876e715bee41fa7dbd5b0d8beb4d2313bd9a6d27c1070521
 
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.3.0
+Version: 1.3.1
 Architecture: iphoneos-arm64
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13Ã¢â‚¬â€œ17+ (rootless & rootful) with live Settings panel and quick Bluetooth controls.
 Maintainer: FaZeBuns
@@ -28,9 +28,9 @@ Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
 Icon: https://raw.githubusercontent.com/FaZeBuns/xboxneo16/main/assets/icon.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm64.deb
-Size: 227792
-MD5sum: 55954c370ed4f24599956b7f1180e230
-SHA1: 6d8f8971766781639b40f93a00a8b31d32c68b25
-SHA256: c8ed169cfc87853450bd43081970d1cecc70e600c4e14a7948d298b23072a7e7
+Filename: ./debs/com.fazebuns.xboxneo16_1.3.1_iphoneos-arm64.deb
+Size: 228526
+MD5sum: 6729a59aa5cea0b8bfa0886840aab705
+SHA1: eb4f9fbffd411240c5f7b456d47907bccf54fd61
+SHA256: 9be50fbafbd9a387ce501c99113aef71f149ec6eb8f3ab809049fb14843233f2
 
