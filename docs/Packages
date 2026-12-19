@@ -1,6 +1,6 @@
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.3.2
+Version: 1.3.3
 Architecture: iphoneos-arm
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
 Maintainer: FaZeBuns
@@ -11,15 +11,15 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.3.2_iphoneos-arm.deb
-Size: 230676
-MD5sum: 769d574a71bf8341ac1efe19e5e394ee
-SHA1: 799d48e5ec5f328e4b3833ff5bc838ec87173242
-SHA256: 7c4df118ced82d5dff7901b16c9ec2a20536f0c6156cd318a6ca7269f9061cda
+Filename: ./debs/com.fazebuns.xboxneo16_1.3.3_iphoneos-arm.deb
+Size: 232880
+MD5sum: cd78197e6791514d027b844298042a32
+SHA1: 6bfea6cd8708865f82d6aed82f0fc828db14987f
+SHA256: 5792da44d3ade21d299c6cbff9f074787ef59cc90e484e7bab475fc6f06925c4
 
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.3.2
+Version: 1.3.3
 Architecture: iphoneos-arm64
 Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
 Maintainer: FaZeBuns
@@ -30,9 +30,9 @@ Icon: https://fazebuns.github.io/xboxneo16/icon.png
 Header: https://fazebuns.github.io/xboxneo16/banner.png
 Depiction: https://fazebuns.github.io/xboxneo16/
 SileoDepiction: https://fazebuns.github.io/xboxneo16/depiction.json
-Filename: ./debs/com.fazebuns.xboxneo16_1.3.2_iphoneos-arm64.deb
-Size: 230884
-MD5sum: 2939c5539f3bcdb32a887a8e03807c5a
-SHA1: 64451ac6af19d4dc2b20e4c6b30ca9eefe03be7a
-SHA256: 9eb074985aca13464f1e566fbb26d40fa3163801e3c78d280eceeca755fbae9b
+Filename: ./debs/com.fazebuns.xboxneo16_1.3.3_iphoneos-arm64.deb
+Size: 232710
+MD5sum: 4f26a6b6024d3c0543f6be9b9f60d303
+SHA1: 06cead09446725898ca6b7a1692f016b7f72b64a
+SHA256: 5579d1204beb8a3ca0c83b60bbcbdfa5e1c623c604e2dced84c6b35f868dc198
 
