@@ -10,7 +10,7 @@ Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
 Icon: https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/icon.png
 Depiction: https://fazebuns.github.io/XboxNeo16/
 SileoDepiction: https://fazebuns.github.io/XboxNeo16/depiction.json
-Filename: debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm.deb
+Filename: ./debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm.deb
 Size: 227966
 MD5sum: bb0af7ceeaab065b4d2bb7bfab7ab2e4
 SHA1: 893b58baaf7f6a27510f5e33ed089d3cac1afc6e
@@ -28,7 +28,7 @@ Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
 Icon: https://raw.githubusercontent.com/FaZeBuns/XboxNeo16/main/assets/icon.png
 Depiction: https://fazebuns.github.io/XboxNeo16/
 SileoDepiction: https://fazebuns.github.io/XboxNeo16/depiction.json
-Filename: debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm64.deb
+Filename: ./debs/com.fazebuns.xboxneo16_1.3.0_iphoneos-arm64.deb
 Size: 227792
 MD5sum: 55954c370ed4f24599956b7f1180e230
 SHA1: 6d8f8971766781639b40f93a00a8b31d32c68b25
