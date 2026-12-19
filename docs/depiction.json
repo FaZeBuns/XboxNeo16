@@ -42,7 +42,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.4.0"
+          "text": "1.4.1"
         },
         {
           "class": "DepictionTableTextView",

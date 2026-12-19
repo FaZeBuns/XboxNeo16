@@ -29,6 +29,7 @@ static const int kRemapSrcBits[8] = { kBitA, kBitB, kBitX, kBitY, kBitLB, kBitRB
 static const char *kRemapKeyNames[8] = { "remapA", "remapB", "remapX", "remapY", "remapLB", "remapRB", "remapL3", "remapR3" };
 
 static os_log_t g_xboxNeoLog = NULL;
+static CFStringRef g_appID = NULL;
 static CFStringRef g_keyVendorID = NULL;
 static CFStringRef g_keyProductID = NULL;
 static CFStringRef g_keyEnabled = NULL;
@@ -55,6 +56,7 @@ static os_log_t XboxNeoLog(void) {
 }
 
 static void EnsureCFKeys(void) {
+    if (!g_appID)           g_appID           = CFStringCreateWithCString(kCFAllocatorDefault, "com.fazebuns.xboxneo16", kCFStringEncodingUTF8);
     if (!g_keyVendorID)     g_keyVendorID     = CFStringCreateWithCString(kCFAllocatorDefault, "VendorID",     kCFStringEncodingUTF8);
     if (!g_keyProductID)    g_keyProductID    = CFStringCreateWithCString(kCFAllocatorDefault, "ProductID",    kCFStringEncodingUTF8);
     if (!g_keyEnabled)      g_keyEnabled      = CFStringCreateWithCString(kCFAllocatorDefault, "enabled",      kCFStringEncodingUTF8);
@@ -94,10 +96,7 @@ static CFDictionaryRef LoadPlistFromPath(const char *path) {
 
 static void LoadPreferences(void) {
     EnsureCFKeys();
-    CFDictionaryRef prefs = LoadPlistFromPath("/var/jb/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist");
-    if (!prefs) {
-        prefs = LoadPlistFromPath("/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist");
-    }
+    CFPreferencesAppSynchronize(g_appID);
 
     g_enabled = YES;
     g_spoofUSB = YES;
@@ -107,31 +106,56 @@ static void LoadPreferences(void) {
         g_remapDstBits[i] = kRemapSrcBits[i];
     }
 
-    if (prefs) {
-        CFTypeRef en = CFDictionaryGetValue(prefs, g_keyEnabled);
-        if (en && CFGetTypeID(en) == CFBooleanGetTypeID()) {
-            g_enabled = CFBooleanGetValue((CFBooleanRef)en) ? YES : NO;
+    // Prefer CFPreferences (works inside sandboxed daemons like BTLEServer via cfprefsd)
+    CFTypeRef en = CFPreferencesCopyAppValue(g_keyEnabled, g_appID);
+    if (en) {
+        if (CFGetTypeID(en) == CFBooleanGetTypeID()) g_enabled = CFBooleanGetValue((CFBooleanRef)en) ? YES : NO;
+        CFRelease(en);
+    }
+    CFTypeRef usb = CFPreferencesCopyAppValue(g_keySpoofUSB, g_appID);
+    if (usb) {
+        if (CFGetTypeID(usb) == CFBooleanGetTypeID()) g_spoofUSB = CFBooleanGetValue((CFBooleanRef)usb) ? YES : NO;
+        CFRelease(usb);
+    }
+    CFTypeRef tpid = CFPreferencesCopyAppValue(g_keyTargetPID, g_appID);
+    if (tpid) {
+        int32_t v = 0;
+        if (CFGetTypeID(tpid) == CFNumberGetTypeID() && CFNumberGetValue((CFNumberRef)tpid, kCFNumberSInt32Type, &v) && v > 0) {
+            g_targetPID = v;
         }
-        CFTypeRef usb = CFDictionaryGetValue(prefs, g_keySpoofUSB);
-        if (usb && CFGetTypeID(usb) == CFBooleanGetTypeID()) {
-            g_spoofUSB = CFBooleanGetValue((CFBooleanRef)usb) ? YES : NO;
-        }
-        CFTypeRef tpid = CFDictionaryGetValue(prefs, g_keyTargetPID);
-        if (tpid && CFGetTypeID(tpid) == CFNumberGetTypeID()) {
-            int32_t v = 0;
-            if (CFNumberGetValue((CFNumberRef)tpid, kCFNumberSInt32Type, &v) && v > 0) {
-                g_targetPID = v;
+        CFRelease(tpid);
+    }
+    CFTypeRef re = CFPreferencesCopyAppValue(g_keyRemapEnabled, g_appID);
+    if (re) {
+        if (CFGetTypeID(re) == CFBooleanGetTypeID()) g_remapEnabled = CFBooleanGetValue((CFBooleanRef)re) ? YES : NO;
+        CFRelease(re);
+    }
+    for (int i = 0; i < 8; i++) {
+        CFTypeRef rv = CFPreferencesCopyAppValue(g_remapKeys[i], g_appID);
+        if (rv) {
+            int32_t bit = -1;
+            if (CFGetTypeID(rv) == CFNumberGetTypeID() && CFNumberGetValue((CFNumberRef)rv, kCFNumberSInt32Type, &bit) && bit >= 0 && bit <= 15) {
+                g_remapDstBits[i] = (int)bit;
             }
+            CFRelease(rv);
         }
-        CFTypeRef re = CFDictionaryGetValue(prefs, g_keyRemapEnabled);
-        if (re && CFGetTypeID(re) == CFBooleanGetTypeID()) {
-            g_remapEnabled = CFBooleanGetValue((CFBooleanRef)re) ? YES : NO;
+    }
+
+    // Fallback to direct plist read if CFPreferences had no remapEnabled set
+    CFDictionaryRef prefs = LoadPlistFromPath("/var/jb/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist");
+    if (!prefs) {
+        prefs = LoadPlistFromPath("/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist");
+    }
+    if (prefs) {
+        CFTypeRef fRe = CFDictionaryGetValue(prefs, g_keyRemapEnabled);
+        if (fRe && CFGetTypeID(fRe) == CFBooleanGetTypeID()) {
+            g_remapEnabled = CFBooleanGetValue((CFBooleanRef)fRe) ? YES : NO;
         }
         for (int i = 0; i < 8; i++) {
-            CFTypeRef rv = CFDictionaryGetValue(prefs, g_remapKeys[i]);
-            if (rv && CFGetTypeID(rv) == CFNumberGetTypeID()) {
+            CFTypeRef fRv = CFDictionaryGetValue(prefs, g_remapKeys[i]);
+            if (fRv && CFGetTypeID(fRv) == CFNumberGetTypeID()) {
                 int32_t bit = -1;
-                if (CFNumberGetValue((CFNumberRef)rv, kCFNumberSInt32Type, &bit) && bit >= 0 && bit <= 15) {
+                if (CFNumberGetValue((CFNumberRef)fRv, kCFNumberSInt32Type, &bit) && bit >= 0 && bit <= 15) {
                     g_remapDstBits[i] = (int)bit;
                 }
             }

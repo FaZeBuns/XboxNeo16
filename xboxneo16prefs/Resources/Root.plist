@@ -10,13 +10,13 @@
 			<key>label</key>
 			<string>Live Tools</string>
 			<key>footerText</key>
-			<string>Test buttons, sticks, triggers &amp; rumble live on the Xbox Nano overlay, or remap buttons system-wide.</string>
+			<string>Test buttons, sticks &amp; triggers live on the Xbox Nano overlay, or remap buttons system-wide.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSButtonCell</string>
 			<key>label</key>
-			<string>Open Live Controller &amp; Rumble Tester</string>
+			<string>Open Live Controller Tester</string>
 			<key>action</key>
 			<string>openLiveTester</string>
 		</dict>
@@ -134,7 +134,7 @@
 			<key>label</key>
 			<string>Open Source</string>
 			<key>footerText</key>
-			<string>XboxNeo16 v1.4.0 - Free &amp; Open Source under the MIT License.</string>
+			<string>XboxNeo16 v1.4.1 - Free &amp; Open Source under the MIT License.</string>
 		</dict>
 		<dict>
 			<key>cell</key>

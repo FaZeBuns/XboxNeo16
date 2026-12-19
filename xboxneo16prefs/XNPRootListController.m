@@ -1,6 +1,5 @@
 #import "XNPRootListController.h"
 #import <GameController/GameController.h>
-#import <CoreHaptics/CoreHaptics.h>
 #import <QuartzCore/QuartzCore.h>
 #import <notify.h>
 
@@ -47,8 +46,6 @@ static NSBundle *XNPPrefsBundle(void) {
 
 @property (nonatomic, strong) UILabel *debugCoordsLabel;
 @property (nonatomic, strong) UILabel *debugButtonsLabel;
-@property (nonatomic, strong) UILabel *rumbleStatusLabel;
-@property (nonatomic, strong) CHHapticEngine *hapticEngine API_AVAILABLE(ios(14.0));
 
 @property (nonatomic, strong) NSMutableDictionary<NSString *, UIView *> *overlayIndicators;
 @end
@@ -288,94 +285,9 @@ static NSBundle *XNPPrefsBundle(void) {
     [debugCard addSubview:self.debugButtonsLabel];
 
     [scroll addSubview:debugCard];
-    y += 98;
-
-    // 5. Rumble / Haptics Test Controls
-    UIButton *gripBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    gripBtn.frame = CGRectMake(pad, y, halfW, 42);
-    gripBtn.backgroundColor = XNPNeoBlue();
-    gripBtn.layer.cornerRadius = 12.0;
-    [gripBtn setTitle:@"Test Grip Rumble" forState:UIControlStateNormal];
-    [gripBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    gripBtn.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightBold];
-    [gripBtn addTarget:self action:@selector(testGripRumble) forControlEvents:UIControlEventTouchUpInside];
-    [scroll addSubview:gripBtn];
-
-    UIButton *trigBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    trigBtn.frame = CGRectMake(pad * 2 + halfW, y, halfW, 42);
-    trigBtn.backgroundColor = [UIColor colorWithRed:0.16 green:0.20 blue:0.26 alpha:1.0];
-    trigBtn.layer.cornerRadius = 12.0;
-    trigBtn.layer.borderWidth = 1.0;
-    trigBtn.layer.borderColor = [XNPNeoBlue() colorWithAlphaComponent:0.6].CGColor;
-    [trigBtn setTitle:@"Test Trigger Rumble" forState:UIControlStateNormal];
-    [trigBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    trigBtn.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightBold];
-    [trigBtn addTarget:self action:@selector(testTriggerRumble) forControlEvents:UIControlEventTouchUpInside];
-    [scroll addSubview:trigBtn];
-    y += 50;
-
-    self.rumbleStatusLabel = [[UILabel alloc] initWithFrame:CGRectMake(pad, y, w - pad * 2, 22)];
-    self.rumbleStatusLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
-    self.rumbleStatusLabel.textColor = [UIColor lightGrayColor];
-    self.rumbleStatusLabel.textAlignment = NSTextAlignmentCenter;
-    self.rumbleStatusLabel.text = @"Tap above to test Xbox Nano vibration motors";
-    [scroll addSubview:self.rumbleStatusLabel];
-    y += 34;
+    y += 104;
 
     scroll.contentSize = CGSizeMake(w, y);
-}
-
-- (void)fireRumbleLocality:(GCHapticsLocality)locality label:(NSString *)label API_AVAILABLE(ios(14.0)) {
-    GCController *ctl = [GCController controllers].firstObject;
-    if (!ctl) {
-        self.rumbleStatusLabel.text = @"No controller connected.";
-        return;
-    }
-    if (!ctl.haptics) {
-        self.rumbleStatusLabel.text = @"Controller did not expose CoreHaptics.";
-        return;
-    }
-    CHHapticEngine *engine = [ctl.haptics createEngineWithLocality:locality];
-    if (!engine) {
-        engine = [ctl.haptics createEngineWithLocality:GCHapticsLocalityDefault];
-    }
-    if (!engine) {
-        self.rumbleStatusLabel.text = @"Unable to create haptic engine for this motor.";
-        return;
-    }
-    NSError *err = nil;
-    [engine startAndReturnError:&err];
-    if (err) {
-        self.rumbleStatusLabel.text = [NSString stringWithFormat:@"Haptics error: %@", err.localizedDescription];
-        return;
-    }
-    self.hapticEngine = engine;
-    CHHapticEventParameter *intensity = [[CHHapticEventParameter alloc] initWithParameterID:CHHapticEventParameterIDHapticIntensity value:1.0f];
-    CHHapticEventParameter *sharpness = [[CHHapticEventParameter alloc] initWithParameterID:CHHapticEventParameterIDHapticSharpness value:0.5f];
-    CHHapticEvent *ev = [[CHHapticEvent alloc] initWithEventType:CHHapticEventTypeHapticContinuous
-                                                      parameters:@[intensity, sharpness]
-                                                    relativeTime:0.0
-                                                        duration:0.45];
-    CHHapticPattern *pat = [[CHHapticPattern alloc] initWithEvents:@[ev] parameters:@[] error:&err];
-    if (pat && !err) {
-        id<CHHapticPatternPlayer> player = [engine createPlayerWithPattern:pat error:&err];
-        [player startAtTime:CHHapticTimeImmediate error:&err];
-    }
-    self.rumbleStatusLabel.text = err
-        ? [NSString stringWithFormat:@"Rumble failed: %@", err.localizedDescription]
-        : [NSString stringWithFormat:@"Sent %@ pulse (0.45s)!", label];
-}
-
-- (void)testGripRumble {
-    if (@available(iOS 14.0, *)) {
-        [self fireRumbleLocality:GCHapticsLocalityHandles label:@"Grip Rumble"];
-    }
-}
-
-- (void)testTriggerRumble {
-    if (@available(iOS 14.0, *)) {
-        [self fireRumbleLocality:GCHapticsLocalityTriggers label:@"Trigger Rumble"];
-    }
 }
 
 static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
@@ -782,12 +694,10 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
 }
 
 - (void)writeRemapDict:(NSDictionary *)values {
-    NSString *path = [[NSFileManager defaultManager] fileExistsAtPath:@"/var/jb"]
-        ? @"/var/jb/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist"
-        : @"/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist";
-    NSMutableDictionary *prefs = [NSMutableDictionary dictionaryWithContentsOfFile:path] ?: [NSMutableDictionary dictionary];
-    [prefs addEntriesFromDictionary:values];
-    [prefs writeToFile:path atomically:YES];
+    for (NSString *key in values) {
+        CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFPropertyListRef)values[key], CFSTR("com.fazebuns.xboxneo16"));
+    }
+    CFPreferencesAppSynchronize(CFSTR("com.fazebuns.xboxneo16"));
     notify_post("com.fazebuns.xboxneo16/ReloadPrefs");
     [self reloadSpecifiers];
 
