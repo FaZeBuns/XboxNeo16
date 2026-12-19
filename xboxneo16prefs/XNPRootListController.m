@@ -21,6 +21,21 @@ static NSBundle *XNPPrefsBundle(void) {
     return [NSBundle bundleForClass:[XNPRootListController class]];
 }
 
+static NSString *XNPCustomControllerName(void) {
+    CFPreferencesAppSynchronize(CFSTR("com.fazebuns.xboxneo16"));
+    CFTypeRef val = CFPreferencesCopyAppValue(CFSTR("customName"), CFSTR("com.fazebuns.xboxneo16"));
+    if (!val) return nil;
+    NSString *name = nil;
+    if (CFGetTypeID(val) == CFStringGetTypeID()) {
+        NSString *trimmed = [(__bridge NSString *)val stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if (trimmed.length > 0) {
+            name = [trimmed copy];
+        }
+    }
+    CFRelease(val);
+    return name;
+}
+
 // MARK: - Built-in Live Interactive Controller Overlay Tester
 
 @interface XNPControllerTesterViewController : UIViewController
@@ -325,7 +340,7 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
 
     GCController *ctl = controllers.firstObject;
     self.headerDot.backgroundColor = XNPXboxGreen();
-    self.headerStatusLabel.text = ctl.vendorName ?: @"Xbox Wireless Controller";
+    self.headerStatusLabel.text = XNPCustomControllerName() ?: (ctl.vendorName ?: @"Xbox Wireless Controller");
     UIColor *batColor = nil;
     self.headerBatteryLabel.text = XNPFormatBattery(ctl, &batColor);
     if (batColor) self.headerBatteryLabel.textColor = batColor;
@@ -589,7 +604,7 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
         NSArray<GCController *> *controllers = [GCController controllers];
         if (controllers.count > 0) {
             GCController *ctl = controllers.firstObject;
-            NSString *name = ctl.vendorName ?: @"Xbox Wireless Controller";
+            NSString *name = XNPCustomControllerName() ?: (ctl.vendorName ?: @"Xbox Wireless Controller");
             self.statusDot.backgroundColor = XNPXboxGreen();
             self.statusTitleLabel.text = [NSString stringWithFormat:@"Connected: %@", name];
 
@@ -633,6 +648,47 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
 - (void)openLiveTester {
     XNPControllerTesterViewController *tester = [[XNPControllerTesterViewController alloc] init];
     [self.navigationController pushViewController:tester animated:YES];
+}
+
+- (void)renameController {
+    NSString *currentName = XNPCustomControllerName() ?: @"";
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Rename Controller"
+                                                                   message:@"Set a custom display name for your Xbox Nano controller. Reconnect Bluetooth to apply system-wide."
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        textField.placeholder = @"Xbox Nano Controller";
+        textField.text = currentName;
+        textField.clearButtonMode = UITextFieldViewModeWhileEditing;
+        textField.autocapitalizationType = UITextAutocapitalizationTypeWords;
+    }];
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"Save" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *entered = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if (entered.length > 0) {
+            CFPreferencesSetAppValue(CFSTR("customName"), (__bridge CFStringRef)entered, CFSTR("com.fazebuns.xboxneo16"));
+        } else {
+            CFPreferencesSetAppValue(CFSTR("customName"), NULL, CFSTR("com.fazebuns.xboxneo16"));
+        }
+        CFPreferencesAppSynchronize(CFSTR("com.fazebuns.xboxneo16"));
+        notify_post("com.fazebuns.xboxneo16/ReloadPrefs");
+        [self updateControllerStatus];
+        UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
+        [haptic impactOccurred];
+    }]];
+
+    if (currentName.length > 0) {
+        [alert addAction:[UIAlertAction actionWithTitle:@"Reset to Default" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+            CFPreferencesSetAppValue(CFSTR("customName"), NULL, CFSTR("com.fazebuns.xboxneo16"));
+            CFPreferencesAppSynchronize(CFSTR("com.fazebuns.xboxneo16"));
+            notify_post("com.fazebuns.xboxneo16/ReloadPrefs");
+            [self updateControllerStatus];
+            UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+            [haptic impactOccurred];
+        }]];
+    }
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)refreshStatus {

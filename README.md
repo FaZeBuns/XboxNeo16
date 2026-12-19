@@ -37,20 +37,43 @@ The **Xbox Nano Controller** (project codename **"Neo"**) uses Microsoft's unifi
 
 Because older iOS versions predate the `0x0B4F` / `0x0B4E` Product IDs, iOS pairs the controller over Bluetooth LE but never binds it to `GCXboxGamepad`. **XboxNeo16** aliases `0x0B4F` / `0x0B4E` at kernel `IOHIDUserDevice` creation (`BTLEServer`) and inside `GameController`, unlocking **native system-wide support** across every game, emulator, and Xbox Remote Play without updating iOS!
 
+## Screenshots & Live Demo
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center"><strong>Live Demo</strong></td>
+      <td align="center"><strong>Settings Panel</strong></td>
+      <td align="center"><strong>Live Controller Tester</strong></td>
+      <td align="center"><strong>Button Remapper</strong></td>
+    </tr>
+    <tr>
+      <td align="center"><img src="assets/screenshots/demo.gif" alt="XboxNeo16 Live Demo" width="210" /></td>
+      <td align="center"><img src="assets/screenshots/settings.png" alt="XboxNeo16 Settings" width="210" /></td>
+      <td align="center"><img src="assets/screenshots/live-tester.png" alt="Live Controller Tester" width="210" /></td>
+      <td align="center"><img src="assets/screenshots/remapper.png" alt="Button Remapper" width="210" /></td>
+    </tr>
+  </table>
+</p>
+
+---
+
 ## Features
 
 - **Broad iOS Compatibility (iOS 13–17+):**
   - **Rootless (`iphoneos-arm64`):** Dopamine, palera1n rootless, Sileo, Zebra.
   - **Rootful (`iphoneos-arm`):** Cydia, unc0ver, Taurine, checkra1n, palera1n rootful.
 - **Custom iOS Settings Panel (`XboxNeo16`):**
-  - Live connected controller status card (updates automatically when you connect/disconnect).
-  - Master enable toggle + USB-C (`0x0B4E`) toggle.
+  - Live connected controller status card with a full-width Red → Orange → Green gradient battery progress bar & Low-Battery Alert Banner toggle (`≤ 15%`).
+  - **Built-In Live Controller Overlay Tester:** Test dual sticks, LT/RT analog power sliders, D-pad, and every button live directly on top of the Xbox Nano controller overlay at 60fps.
+  - **System-Wide Button Remapper:** Remap A, B, X, Y, LB, RB, L3, and R3 live at the `BTLEServer` HID layer (includes a one-tap **Nintendo Layout** preset swapping `A ↔ B` & `X ↔ Y`).
+  - **Custom Controller Rename:** Rename your Xbox Nano controller to any custom display name right from Settings.
+  - Master enable toggle + USB-C (`0x0B4E`) toggle + one-tap **Open Bluetooth Settings** shortcut.
   - **Target iOS Profile Picker:**
     - `0x0B13` — Xbox Series X|S BLE (recommended for iOS 14.5+)
     - `0x0B20` — Xbox One S BLE (for iOS 14.0–14.4)
     - `0x02FD` — Legacy Xbox One S (for iOS 13.x)
-  - One-tap shortcuts to **Bluetooth Settings** and **Game Controller Settings**.
-- **arm64e PAC-Safe:** Uses pure CoreFoundation runtime-allocated keys (`CFStringCreateWithCString`) so `BTLEServer` never hits pointer authentication faults on A12+ devices.
+- **arm64e PAC-Safe:** Uses pure CoreFoundation runtime-allocated keys (`CFStringCreateWithCString`) and `CFPreferences` so `BTLEServer` never hits pointer authentication faults on A12+ devices.
 - **Full 18 Inputs + 4-Motor Rumble:** Dual sticks, analog triggers, D-pad, ABXY, bumpers, View/Menu/Xbox, Share/Action button, and PID rumble.
 - **Flipper Zero + ESP32 Hardware Bridge Plan:** See [docs/flipper-esp32-bridge.md](docs/flipper-esp32-bridge.md) for bridging to **non-jailbroken** iPhones.
 
@@ -65,11 +88,11 @@ Because older iOS versions predate the `0x0B4F` / `0x0B4E` Product IDs, iOS pair
 2. Open the `.deb` in **Sileo**, **Cydia**, **Zebra**, or **Filza**, or install over SSH:
    ```bash
    # Rootless
-   /var/jb/usr/bin/dpkg -i com.fazebuns.xboxneo16_1.0.0_iphoneos-arm64.deb
+   /var/jb/usr/bin/dpkg -i com.fazebuns.xboxneo16_1.5.0_iphoneos-arm64.deb
    killall -9 BTLEServer gamecontrollerd
 
    # Rootful
-   dpkg -i com.fazebuns.xboxneo16_1.0.0_iphoneos-arm.deb
+   dpkg -i com.fazebuns.xboxneo16_1.5.0_iphoneos-arm.deb
    killall -9 BTLEServer gamecontrollerd
    ```
 3. Pair your **Xbox Nano Controller** in **Settings → Bluetooth** (or via **Settings → XboxNeo16 → Open Bluetooth Settings**).

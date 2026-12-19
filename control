@@ -1,8 +1,8 @@
 Package: com.fazebuns.xboxneo16
 Name: XboxNeo16
-Version: 1.4.1
+Version: 1.5.0
 Architecture: iphoneos-arm
-Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester and gradient battery bar.
+Description: Native Xbox Nano ("Neo") controller support on jailbroken iOS 13-17+ (rootless & rootful) with live controller overlay tester, button remapper, custom controller rename, and gradient battery bar.
 Maintainer: FaZeBuns
 Author: FaZeBuns
 Section: Tweaks

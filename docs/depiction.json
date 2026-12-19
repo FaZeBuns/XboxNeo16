@@ -15,20 +15,28 @@
         {
           "class": "DepictionMarkdownView",
           "useSpacing": true,
-          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13-17+** (both **Rootless** and **Rootful**) without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings > XboxNeo16 > Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **Live Gradient Battery Bar:** Full-width Red-Orange-Green gradient battery progress bar & charging status in Settings.\n- **All 18 Inputs + 4-Motor Rumble:** Verified 1:1 HID compatibility with Xbox Series X|S BLE (`0x0B13`).\n- **100% Free & Open Source (MIT License).**"
+          "markdown": "Brings native **Xbox Nano (\"Neo\") Controller** (`0x045E:0x0B4F` BLE / `0x045E:0x0B4E` USB-C) support to jailbroken **iOS 13-17+** (both **Rootless** and **Rootful**) without updating iOS!\n\n### Features\n- **Native System-Wide Support:** Hooks `BTLEServer` (`IOHIDUserDeviceCreateWithOptions`) and `GameController` so iOS loads its built-in Xbox Wireless Controller driver across every game, emulator, and Xbox Remote Play.\n- **Built-In Live Controller Overlay Tester:** Open **Settings > XboxNeo16 > Open Live Controller Tester** to see your dual sticks, LT/RT analog power sliders, D-pad, and every button light up live directly on top of the Xbox Nano controller image at 60fps.\n- **System-Wide Button Remapper:** Remap A/B/X/Y/LB/RB/L3/R3 live at the HID layer with a one-tap Nintendo Layout preset.\n- **Custom Controller Rename:** Rename your Xbox Nano controller to any display name right inside Settings.\n- **Live Gradient Battery Bar:** Full-width Red-Orange-Green gradient battery progress bar & charging status in Settings.\n- **100% Free & Open Source (MIT License).**"
         },
         {
           "class": "DepictionScreenshotsView",
           "itemCornerRadius": 12,
-          "itemSize": "{300, 160}",
+          "itemSize": "{180, 390}",
           "screenshots": [
             {
-              "accessibilityText": "XboxNeo16 Banner",
-              "url": "https://fazebuns.github.io/xboxneo16/banner.png"
+              "accessibilityText": "XboxNeo16 Live Demo",
+              "url": "https://fazebuns.github.io/xboxneo16/screenshots/demo.gif"
             },
             {
-              "accessibilityText": "XboxNano Blue-Glow Icon",
-              "url": "https://fazebuns.github.io/xboxneo16/icon.png"
+              "accessibilityText": "XboxNeo16 Settings",
+              "url": "https://fazebuns.github.io/xboxneo16/screenshots/settings.png"
+            },
+            {
+              "accessibilityText": "Live Controller Tester",
+              "url": "https://fazebuns.github.io/xboxneo16/screenshots/live-tester.png"
+            },
+            {
+              "accessibilityText": "Button Remapper",
+              "url": "https://fazebuns.github.io/xboxneo16/screenshots/remapper.png"
             }
           ]
         },
@@ -42,7 +50,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.4.1"
+          "text": "1.5.0"
         },
         {
           "class": "DepictionTableTextView",
@@ -87,6 +95,14 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.5.0 - Custom Controller Rename & Live Demo Showcase"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Added **Rename Controller** in `Settings > XboxNeo16 > Quick Connect & Controls` so you can set a custom display name for your Xbox Nano controller system-wide.\n- Added real iOS Settings, Live Controller Tester, Button Remapper screenshots & animated demo GIF to the Sileo depiction and GitHub README."
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.4.1 - Live System-Wide Button Remapper & Polish"

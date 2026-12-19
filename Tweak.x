@@ -32,9 +32,11 @@ static os_log_t g_xboxNeoLog = NULL;
 static CFStringRef g_appID = NULL;
 static CFStringRef g_keyVendorID = NULL;
 static CFStringRef g_keyProductID = NULL;
+static CFStringRef g_keyProduct = NULL;
 static CFStringRef g_keyEnabled = NULL;
 static CFStringRef g_keySpoofUSB = NULL;
 static CFStringRef g_keyTargetPID = NULL;
+static CFStringRef g_keyCustomName = NULL;
 static CFStringRef g_keyRemapEnabled = NULL;
 static CFStringRef g_remapKeys[8] = { NULL };
 
@@ -42,6 +44,7 @@ static CFStringRef g_remapKeys[8] = { NULL };
 static BOOL g_enabled = YES;
 static BOOL g_spoofUSB = YES;
 static int32_t g_targetPID = kXboxSeriesXSBLEPID;
+static CFStringRef g_customName = NULL;
 static BOOL g_remapEnabled = NO;
 static int g_remapDstBits[8] = { kBitA, kBitB, kBitX, kBitY, kBitLB, kBitRB, kBitL3, kBitR3 };
 
@@ -59,9 +62,11 @@ static void EnsureCFKeys(void) {
     if (!g_appID)           g_appID           = CFStringCreateWithCString(kCFAllocatorDefault, "com.fazebuns.xboxneo16", kCFStringEncodingUTF8);
     if (!g_keyVendorID)     g_keyVendorID     = CFStringCreateWithCString(kCFAllocatorDefault, "VendorID",     kCFStringEncodingUTF8);
     if (!g_keyProductID)    g_keyProductID    = CFStringCreateWithCString(kCFAllocatorDefault, "ProductID",    kCFStringEncodingUTF8);
+    if (!g_keyProduct)      g_keyProduct      = CFStringCreateWithCString(kCFAllocatorDefault, "Product",      kCFStringEncodingUTF8);
     if (!g_keyEnabled)      g_keyEnabled      = CFStringCreateWithCString(kCFAllocatorDefault, "enabled",      kCFStringEncodingUTF8);
     if (!g_keySpoofUSB)     g_keySpoofUSB     = CFStringCreateWithCString(kCFAllocatorDefault, "spoofUSB",     kCFStringEncodingUTF8);
     if (!g_keyTargetPID)    g_keyTargetPID    = CFStringCreateWithCString(kCFAllocatorDefault, "targetPID",    kCFStringEncodingUTF8);
+    if (!g_keyCustomName)   g_keyCustomName   = CFStringCreateWithCString(kCFAllocatorDefault, "customName",   kCFStringEncodingUTF8);
     if (!g_keyRemapEnabled) g_keyRemapEnabled = CFStringCreateWithCString(kCFAllocatorDefault, "remapEnabled", kCFStringEncodingUTF8);
     for (int i = 0; i < 8; i++) {
         if (!g_remapKeys[i]) {
@@ -101,6 +106,10 @@ static void LoadPreferences(void) {
     g_enabled = YES;
     g_spoofUSB = YES;
     g_targetPID = kXboxSeriesXSBLEPID;
+    if (g_customName) {
+        CFRelease(g_customName);
+        g_customName = NULL;
+    }
     g_remapEnabled = NO;
     for (int i = 0; i < 8; i++) {
         g_remapDstBits[i] = kRemapSrcBits[i];
@@ -125,6 +134,13 @@ static void LoadPreferences(void) {
         }
         CFRelease(tpid);
     }
+    CFTypeRef cname = CFPreferencesCopyAppValue(g_keyCustomName, g_appID);
+    if (cname) {
+        if (CFGetTypeID(cname) == CFStringGetTypeID() && CFStringGetLength((CFStringRef)cname) > 0) {
+            g_customName = CFStringCreateCopy(kCFAllocatorDefault, (CFStringRef)cname);
+        }
+        CFRelease(cname);
+    }
     CFTypeRef re = CFPreferencesCopyAppValue(g_keyRemapEnabled, g_appID);
     if (re) {
         if (CFGetTypeID(re) == CFBooleanGetTypeID()) g_remapEnabled = CFBooleanGetValue((CFBooleanRef)re) ? YES : NO;
@@ -147,6 +163,12 @@ static void LoadPreferences(void) {
         prefs = LoadPlistFromPath("/var/mobile/Library/Preferences/com.fazebuns.xboxneo16.plist");
     }
     if (prefs) {
+        if (!g_customName) {
+            CFTypeRef fName = CFDictionaryGetValue(prefs, g_keyCustomName);
+            if (fName && CFGetTypeID(fName) == CFStringGetTypeID() && CFStringGetLength((CFStringRef)fName) > 0) {
+                g_customName = CFStringCreateCopy(kCFAllocatorDefault, (CFStringRef)fName);
+            }
+        }
         CFTypeRef fRe = CFDictionaryGetValue(prefs, g_keyRemapEnabled);
         if (fRe && CFGetTypeID(fRe) == CFBooleanGetTypeID()) {
             g_remapEnabled = CFBooleanGetValue((CFBooleanRef)fRe) ? YES : NO;
@@ -246,6 +268,9 @@ static CFDictionaryRef CopyPatchedHIDPropertiesIfXboxNano(CFDictionaryRef proper
             CFDictionarySetValue(patched, g_keyProductID, newPid);
             CFRelease(newPid);
         }
+        if (g_customName && CFStringGetLength(g_customName) > 0) {
+            CFDictionarySetValue(patched, g_keyProduct, g_customName);
+        }
         os_log_info(XboxNeoLog(), "IOHIDUserDeviceCreate: patched VID 0x045E PID 0x%04X -> 0x%04X", pid, spoofed);
         return patched;
     }
@@ -341,6 +366,10 @@ static CFTypeRef hooked_IOHIDServiceClientCopyProperty(void *service, CFStringRe
             int32_t spoofed = g_targetPID;
             return CFNumberCreate(kCFAllocatorDefault, kCFNumberSInt32Type, &spoofed);
         }
+    } else if (g_enabled && g_customName && CFStringGetLength(g_customName) > 0 &&
+               CFEqual(key, g_keyProduct) && ServiceHasMicrosoftVendorID(service)) {
+        CFRelease(result);
+        return CFStringCreateCopy(kCFAllocatorDefault, g_customName);
     }
     return result;
 }
@@ -373,6 +402,9 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
             }
             return sSpoofedPID;
         }
+    } else if (g_enabled && g_customName && CFStringGetLength(g_customName) > 0 &&
+               CFEqual(key, g_keyProduct) && DeviceHasMicrosoftVendorID(device)) {
+        return g_customName;
     }
     return result;
 }
@@ -410,6 +442,10 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
             NSNumber *vid = [self vendorID];
             if (vid && vid.intValue == kMicrosoftVendorID) return @(g_targetPID);
         }
+    } else if (g_enabled && g_customName && CFStringGetLength(g_customName) > 0 &&
+               key && CFEqual((__bridge CFStringRef)key, g_keyProduct)) {
+        NSNumber *vid = [self vendorID];
+        if (vid && vid.intValue == kMicrosoftVendorID) return [(__bridge NSString *)g_customName copy];
     }
     return val;
 }
@@ -435,6 +471,10 @@ static CFTypeRef hooked_IOHIDDeviceGetProperty(void *device, CFStringRef key) {
             NSNumber *vid = [self vendorID];
             if (vid && vid.intValue == kMicrosoftVendorID) return @(g_targetPID);
         }
+    } else if (g_enabled && g_customName && CFStringGetLength(g_customName) > 0 &&
+               key && CFEqual((__bridge CFStringRef)key, g_keyProduct)) {
+        NSNumber *vid = [self vendorID];
+        if (vid && vid.intValue == kMicrosoftVendorID) return [(__bridge NSString *)g_customName copy];
     }
     return val;
 }

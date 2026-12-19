@@ -116,6 +116,14 @@
 			<key>cell</key>
 			<string>PSButtonCell</string>
 			<key>label</key>
+			<string>Rename Controller</string>
+			<key>action</key>
+			<string>renameController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
 			<string>Open Bluetooth Settings</string>
 			<key>action</key>
 			<string>openBluetoothSettings</string>
@@ -134,7 +142,7 @@
 			<key>label</key>
 			<string>Open Source</string>
 			<key>footerText</key>
-			<string>XboxNeo16 v1.4.1 - Free &amp; Open Source under the MIT License.</string>
+			<string>XboxNeo16 v1.5.0 - Free &amp; Open Source under the MIT License.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
