@@ -399,6 +399,7 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
 @property (nonatomic, strong) UIView *batteryTrack;
 @property (nonatomic, strong) UIView *batteryMaskView;
 @property (nonatomic, strong) CAGradientLayer *batteryGradient;
+@property (nonatomic, assign) float lastBatteryLevel;
 @end
 
 @implementation XNPRootListController
@@ -439,15 +440,34 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self layoutBatteryFillAnimated:NO];
+}
+
+- (void)layoutBatteryFillAnimated:(BOOL)animated {
+    CGFloat trackW = self.batteryTrack.bounds.size.width;
+    if (trackW <= 0) return;
+    self.batteryGradient.frame = CGRectMake(0, 0, trackW, 14);
+    CGFloat fillW = (self.lastBatteryLevel >= 0.0f) ? (trackW * self.lastBatteryLevel) : 0.0f;
+    if (animated) {
+        [UIView animateWithDuration:0.25 animations:^{
+            self.batteryMaskView.frame = CGRectMake(0, 0, fillW, 14);
+        }];
+    } else {
+        self.batteryMaskView.frame = CGRectMake(0, 0, fillW, 14);
+    }
+}
+
 - (void)setupStatusHeader {
-    CGFloat w = self.view.bounds.size.width;
+    self.lastBatteryLevel = -1.0f;
+    CGFloat w = [UIScreen mainScreen].bounds.size.width;
     UIView *container = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 266)];
     container.backgroundColor = [UIColor clearColor];
 
     // Big centered blue-glow white Xbox Nano app icon
-    CGFloat logoSize = 112.0;
-    UIImageView *logoView = [[UIImageView alloc] initWithFrame:CGRectMake((w - logoSize) / 2.0, 16, logoSize, logoSize)];
-    logoView.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
+    UIImageView *logoView = [[UIImageView alloc] init];
+    logoView.translatesAutoresizingMaskIntoConstraints = NO;
     logoView.contentMode = UIViewContentModeScaleAspectFill;
     logoView.layer.cornerRadius = 24.0;
     logoView.layer.masksToBounds = YES;
@@ -460,44 +480,48 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
     logoView.image = logoImg;
     [container addSubview:logoView];
 
-    // Status + Gradient Battery Bar card directly underneath the big centered logo
-    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(16, 144, w - 32, 110)];
-    card.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    // Status + Gradient Battery Bar card using Auto Layout so nothing ever clips!
+    UIView *card = [[UIView alloc] init];
+    card.translatesAutoresizingMaskIntoConstraints = NO;
     card.backgroundColor = [UIColor secondarySystemGroupedBackgroundColor];
     card.layer.cornerRadius = 16.0;
     card.layer.masksToBounds = YES;
     self.statusCard = card;
+    [container addSubview:card];
 
-    self.statusDot = [[UIView alloc] initWithFrame:CGRectMake(16, 20, 14, 14)];
-    self.statusDot.layer.cornerRadius = 7.0;
+    self.statusDot = [[UIView alloc] init];
+    self.statusDot.translatesAutoresizingMaskIntoConstraints = NO;
+    self.statusDot.layer.cornerRadius = 6.0;
     self.statusDot.backgroundColor = [UIColor systemGrayColor];
     [card addSubview:self.statusDot];
 
-    self.statusTitleLabel = [[UILabel alloc] initWithFrame:CGRectMake(38, 15, card.bounds.size.width - 54, 22)];
-    self.statusTitleLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    self.statusTitleLabel = [[UILabel alloc] init];
+    self.statusTitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.statusTitleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+    self.statusTitleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
     self.statusTitleLabel.text = @"Checking controller…";
     [card addSubview:self.statusTitleLabel];
 
-    self.statusDetailLabel = [[UILabel alloc] initWithFrame:CGRectMake(16, 44, card.bounds.size.width - 96, 18)];
-    self.statusDetailLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    self.statusDetailLabel = [[UILabel alloc] init];
+    self.statusDetailLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.statusDetailLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
     self.statusDetailLabel.textColor = [UIColor secondaryLabelColor];
+    self.statusDetailLabel.lineBreakMode = NSLineBreakByTruncatingTail;
     self.statusDetailLabel.text = @"Battery";
     [card addSubview:self.statusDetailLabel];
 
-    self.batteryPctLabel = [[UILabel alloc] initWithFrame:CGRectMake(card.bounds.size.width - 88, 44, 72, 18)];
-    self.batteryPctLabel.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
-    self.batteryPctLabel.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightBold];
+    self.batteryPctLabel = [[UILabel alloc] init];
+    self.batteryPctLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    self.batteryPctLabel.font = [UIFont monospacedDigitSystemFontOfSize:13 weight:UIFontWeightBold];
     self.batteryPctLabel.textAlignment = NSTextAlignmentRight;
     self.batteryPctLabel.textColor = [UIColor secondaryLabelColor];
     self.batteryPctLabel.text = @"--";
+    [self.batteryPctLabel setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [self.batteryPctLabel setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [card addSubview:self.batteryPctLabel];
 
-    // Full-width horizontal Red -> Orange -> Green gradient battery progress bar
-    CGFloat barW = card.bounds.size.width - 32;
-    self.batteryTrack = [[UIView alloc] initWithFrame:CGRectMake(16, 70, barW, 14)];
-    self.batteryTrack.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    self.batteryTrack = [[UIView alloc] init];
+    self.batteryTrack.translatesAutoresizingMaskIntoConstraints = NO;
     self.batteryTrack.backgroundColor = [UIColor colorWithWhite:0.5 alpha:0.22];
     self.batteryTrack.layer.cornerRadius = 7.0;
     self.batteryTrack.layer.masksToBounds = YES;
@@ -507,20 +531,52 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
     self.batteryMaskView.layer.masksToBounds = YES;
 
     self.batteryGradient = [CAGradientLayer layer];
-    self.batteryGradient.frame = CGRectMake(0, 0, barW, 14);
+    self.batteryGradient.frame = CGRectMake(0, 0, w - 64, 14);
     self.batteryGradient.startPoint = CGPointMake(0.0, 0.5);
     self.batteryGradient.endPoint = CGPointMake(1.0, 0.5);
     self.batteryGradient.colors = @[
-        (id)[UIColor colorWithRed:0.96 green:0.24 blue:0.21 alpha:1.0].CGColor, // Red (left)
-        (id)[UIColor colorWithRed:1.00 green:0.58 blue:0.00 alpha:1.0].CGColor, // Orange (middle)
-        (id)[UIColor colorWithRed:0.13 green:0.78 blue:0.35 alpha:1.0].CGColor  // Green (right)
+        (id)[UIColor colorWithRed:0.96 green:0.24 blue:0.21 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:1.00 green:0.58 blue:0.00 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:0.13 green:0.78 blue:0.35 alpha:1.0].CGColor
     ];
     self.batteryGradient.locations = @[@0.0, @0.48, @1.0];
     [self.batteryMaskView.layer addSublayer:self.batteryGradient];
     [self.batteryTrack addSubview:self.batteryMaskView];
     [card addSubview:self.batteryTrack];
 
-    [container addSubview:card];
+    [NSLayoutConstraint activateConstraints:@[
+        [logoView.topAnchor constraintEqualToAnchor:container.topAnchor constant:16],
+        [logoView.centerXAnchor constraintEqualToAnchor:container.centerXAnchor],
+        [logoView.widthAnchor constraintEqualToConstant:112],
+        [logoView.heightAnchor constraintEqualToConstant:112],
+
+        [card.topAnchor constraintEqualToAnchor:logoView.bottomAnchor constant:16],
+        [card.leadingAnchor constraintEqualToAnchor:container.leadingAnchor constant:16],
+        [card.trailingAnchor constraintEqualToAnchor:container.trailingAnchor constant:-16],
+        [card.heightAnchor constraintEqualToConstant:108],
+
+        [self.statusDot.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [self.statusDot.centerYAnchor constraintEqualToAnchor:self.statusTitleLabel.centerYAnchor],
+        [self.statusDot.widthAnchor constraintEqualToConstant:12],
+        [self.statusDot.heightAnchor constraintEqualToConstant:12],
+
+        [self.statusTitleLabel.topAnchor constraintEqualToAnchor:card.topAnchor constant:16],
+        [self.statusTitleLabel.leadingAnchor constraintEqualToAnchor:self.statusDot.trailingAnchor constant:10],
+        [self.statusTitleLabel.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
+
+        [self.statusDetailLabel.topAnchor constraintEqualToAnchor:self.statusTitleLabel.bottomAnchor constant:8],
+        [self.statusDetailLabel.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [self.statusDetailLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.batteryPctLabel.leadingAnchor constant:-8],
+
+        [self.batteryPctLabel.centerYAnchor constraintEqualToAnchor:self.statusDetailLabel.centerYAnchor],
+        [self.batteryPctLabel.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
+
+        [self.batteryTrack.topAnchor constraintEqualToAnchor:self.statusDetailLabel.bottomAnchor constant:12],
+        [self.batteryTrack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [self.batteryTrack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
+        [self.batteryTrack.heightAnchor constraintEqualToConstant:14],
+    ]];
+
     self.table.tableHeaderView = container;
 }
 
@@ -529,10 +585,6 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
         NSDateFormatter *fmt = [[NSDateFormatter alloc] init];
         fmt.timeStyle = NSDateFormatterMediumStyle;
         NSString *nowStr = [fmt stringFromDate:[NSDate date]];
-
-        CGFloat trackW = self.batteryTrack.bounds.size.width;
-        if (trackW <= 0) trackW = self.statusCard.bounds.size.width - 32;
-        self.batteryGradient.frame = CGRectMake(0, 0, trackW, 14);
 
         NSArray<GCController *> *controllers = [GCController controllers];
         if (controllers.count > 0) {
@@ -551,29 +603,29 @@ static NSString *XNPFormatBattery(GCController *ctl, UIColor **outColor) {
                 }
             }
 
+            self.lastBatteryLevel = level;
             if (level >= 0.0f) {
                 int pct = (int)roundf(level * 100.0f);
                 self.statusDetailLabel.text = charging
-                    ? [NSString stringWithFormat:@"⚡ Charging  •  %@", nowStr]
-                    : [NSString stringWithFormat:@"Battery Level  •  %@", nowStr];
+                    ? [NSString stringWithFormat:@"⚡ Charging • %@", nowStr]
+                    : [NSString stringWithFormat:@"Battery Level • %@", nowStr];
                 self.batteryPctLabel.text = [NSString stringWithFormat:@"%d%%", pct];
                 self.batteryPctLabel.textColor = (pct <= 20) ? [UIColor systemRedColor] : ((pct <= 55) ? [UIColor systemOrangeColor] : XNPXboxGreen());
-                [UIView animateWithDuration:0.25 animations:^{
-                    self.batteryMaskView.frame = CGRectMake(0, 0, trackW * level, 14);
-                }];
+                [self layoutBatteryFillAnimated:YES];
             } else {
-                self.statusDetailLabel.text = [NSString stringWithFormat:@"Active & ready  •  %@", nowStr];
+                self.statusDetailLabel.text = [NSString stringWithFormat:@"Active & ready • %@", nowStr];
                 self.batteryPctLabel.text = @"--";
                 self.batteryPctLabel.textColor = [UIColor secondaryLabelColor];
-                self.batteryMaskView.frame = CGRectMake(0, 0, 0, 14);
+                [self layoutBatteryFillAnimated:NO];
             }
         } else {
+            self.lastBatteryLevel = -1.0f;
             self.statusDot.backgroundColor = [UIColor systemGray3Color];
             self.statusTitleLabel.text = @"No Controller Connected";
-            self.statusDetailLabel.text = [NSString stringWithFormat:@"Pair Xbox Nano in Bluetooth  •  %@", nowStr];
+            self.statusDetailLabel.text = [NSString stringWithFormat:@"Pair in Bluetooth • %@", nowStr];
             self.batteryPctLabel.text = @"--";
             self.batteryPctLabel.textColor = [UIColor secondaryLabelColor];
-            self.batteryMaskView.frame = CGRectMake(0, 0, 0, 14);
+            [self layoutBatteryFillAnimated:NO];
         }
     });
 }
