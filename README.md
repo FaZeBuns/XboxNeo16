@@ -34,11 +34,11 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/settings.png" alt="XboxNeo16 Settings" width="245" />
-  &nbsp;&nbsp;&nbsp;
-  <img src="assets/screenshots/live-tester.png" alt="Live Controller Tester" width="245" />
-  &nbsp;&nbsp;&nbsp;
-  <img src="assets/screenshots/remapper.png" alt="Button Remapper" width="245" />
+  <img src="assets/screenshots/settings.png" alt="XboxNeo16 Settings" width="30%" />
+  &nbsp;
+  <img src="assets/screenshots/live-tester.png" alt="Live Controller Tester" width="30%" />
+  &nbsp;
+  <img src="assets/screenshots/remapper.png" alt="Button Remapper" width="30%" />
 </p>
 
 ---
