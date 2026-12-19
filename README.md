@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/icon.png" alt="XboxNeo16 Icon" width="96" />
+  <img src="assets/icon.png" alt="XboxNeo16 Icon" width="180" />
 </p>
 
 <h1 align="center">XboxNeo16</h1>
@@ -11,6 +11,16 @@
 <p align="center">
   <strong>Free, open-source Xbox Nano ("Neo") Controller compatibility layer for jailbroken iOS 13–17+ (Rootless &amp; Rootful)</strong><br/>
   + Flipper Zero &amp; ESP32 hardware bridge for non-jailbroken devices
+</p>
+
+<p align="center">
+  <a href="https://github.com/FaZeBuns/xboxneo16/releases/latest">
+    <img src="https://img.shields.io/badge/Download_Latest_Release-16A34A?style=for-the-badge&logo=github&logoColor=white" alt="Download Latest Release" height="44" />
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://fazebuns.github.io/xboxneo16/">
+    <img src="https://img.shields.io/badge/Install_on_Sileo_%2F_Cydia-008CEB?style=for-the-badge&logo=apple&logoColor=white" alt="Install on Sileo / Cydia" height="44" />
+  </a>
 </p>
 
 <p align="center">
